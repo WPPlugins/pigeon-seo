@@ -4,7 +4,7 @@ Tags: seo, meta tags, sitemap, schema, indexnow
 Requires at least: 5.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.4.1
+Stable tag: 1.4.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,6 +32,7 @@ AI generation of titles, descriptions and keywords is a Premium feature; everyth
 
 **Premium features (Pigeon SEO Premium):**
 
+* AI-generated meta titles, descriptions and focus keywords, one at a time or in bulk — generation runs on the seopigeon.com service, so there is no AI provider key to obtain or enter
 * Unlimited redirects manager (301 / 302)
 * CSV import / export of redirects
 * Import redirects from Yoast SEO
@@ -41,25 +42,9 @@ AI generation of titles, descriptions and keywords is a Premium feature; everyth
 
 This plugin connects to the following third-party services. By installing and using this plugin you agree to their respective terms of service and privacy policies.
 
-**1. Pigeon SEO API (seopigeon.com)**
+This plugin contacts one service, and only when you switch it on.
 
-Used for: AI content generation (meta titles, descriptions, alt text, keywords), token balance checks, licence activation, and plugin update checks.
-
-All API calls are initiated by explicit user action (clicking a generate button) or by entering a Website Key in Settings. No data is sent automatically without user configuration.
-
-* Service URL: https://seopigeon.com
-* Terms of Service: https://seopigeon.com/terms
-* Privacy Policy: https://seopigeon.com/privacy
-
-**2. OpenAI API (api.openai.com)**
-
-Used optionally for: AI content generation in Pigeon SEO Premium, when a direct OpenAI API key is configured by the site administrator in Settings. The free plugin does not contact this service.
-
-* Service URL: https://platform.openai.com
-* Terms of Service: https://openai.com/policies/terms-of-use
-* Privacy Policy: https://openai.com/policies/privacy-policy
-
-**3. IndexNow API (api.indexnow.org)**
+**1. IndexNow API (api.indexnow.org)**
 
 Used for: Notifying participating search engines (Bing, Yandex, Seznam, Naver and others) when a post or page is published, updated or removed, so they can recrawl it sooner. Only active when the administrator enables IndexNow in Settings. When enabled, the public URL of the changed post/page (and nothing else) is submitted automatically on publish/update/delete.
 
@@ -67,20 +52,20 @@ Used for: Notifying participating search engines (Bing, Yandex, Seznam, Naver an
 * Terms of Service: https://www.indexnow.org/faq
 * Privacy Policy: https://www.bing.com/webmasters/help/indexnow-faq-c56f0c2c
 
-No personal data about your site visitors is ever sent to any external service. Only post content (title, excerpt, HTML) is sent when generating SEO metadata, and only when explicitly triggered by the administrator. PageSpeed Insights receives only public page URLs.
+No personal data about your site visitors is ever sent anywhere. Apart from IndexNow, this plugin makes no outbound requests at all: AI generation lives in Pigeon SEO Premium, which is a separate download.
 
 == Installation ==
 
-1. Upload the `seopigeon-free` folder to `/wp-content/plugins/`, or install directly from the WordPress Plugin Directory.
+1. Upload the `pigeon-seo` folder to `/wp-content/plugins/`, or install directly from the WordPress Plugin Directory.
 2. Activate the plugin from **Plugins > Installed Plugins**.
-3. Go to **Pigeon SEO > Settings** to set your title and description defaults. A Website Key from [seopigeon.com](https://seopigeon.com) is only needed for Premium AI generation.
+3. Go to **Pigeon SEO > Settings** to set your title and description defaults. No account or key is required.
 4. Configure your post types and taxonomy SEO settings.
 
 == Frequently Asked Questions ==
 
 = Do I need an account to use this plugin? =
 
-No. Everything in the free plugin — sitemap, robots.txt, schema, IndexNow, the 404 monitor and every meta field — works without one. An account matters only for Premium, whose AI generation runs on seopigeon.com or on your own OpenAI key.
+No. Everything in the free plugin — sitemap, robots.txt, schema, IndexNow, the 404 monitor and every meta field — works without one. An account matters only for Pigeon SEO Premium, whose AI generation runs on the seopigeon.com service.
 
 = What are tokens? =
 
@@ -88,7 +73,7 @@ Tokens meter AI generation on the seopigeon.com service, which is a Premium feat
 
 = Does this plugin send data to external servers automatically? =
 
-The free plugin makes no AI generation calls at all — those endpoints refuse to run without Premium. Plugin update checks use the Website Key if you have entered one. The one automatic call is IndexNow: if you enable it in Settings, the URL of a post or page is submitted to the IndexNow API whenever you publish, update or remove it. IndexNow is off by default and can be disabled at any time.
+This download contains no AI generation code, so it makes no such calls and needs no key. Updates come from WordPress.org like any other plugin. The one outbound call it can make is IndexNow: if you enable it in Settings, the URL of a post or page is submitted to the IndexNow API whenever you publish, update or remove it. IndexNow is off by default and can be disabled at any time.
 
 = Is this plugin GDPR compliant? =
 
@@ -96,7 +81,7 @@ The plugin does not collect or transmit any visitor data. Only post content prov
 
 = Can I use my own OpenAI API key? =
 
-Yes, with Premium. In Pigeon SEO > Settings you can enter your own OpenAI API key, and generation requests then go directly to OpenAI instead of routing through seopigeon.com. The free plugin does not contact OpenAI.
+No. There is nowhere to enter one. AI generation belongs to Pigeon SEO Premium and runs on the seopigeon.com service; this plugin has no AI code and contacts no AI provider.
 
 = Is the Redirects feature free? =
 
@@ -111,9 +96,14 @@ Redirects is a Premium feature available in Pigeon SEO Premium. The free version
 
 == Changelog ==
 
+= 1.4.2 =
+* Fix: the settings screen still offered a Pigeon SEO Website Key field, which nothing in this plugin reads. Saving a key called a licence function that was removed with the AI code, so the screen fataled. The field and its save path are gone; a key already stored is left untouched.
+* The readme no longer asks for a Website Key, since none is needed: this download uses no account, no licence and no AI provider key.
+
 = 1.4.1 =
 * AI generation is now a Premium feature, and this download no longer contains the code for it: no provider, no handlers, no endpoints, and nothing that contacts an AI service. The Generate with AI buttons stay in the meta box and explain what Premium adds.
 * Removed the bulk SEO generator and keyword research screens, which existed only to drive AI generation.
+* The free plugin needs no account, Website Key or API key, and the installation steps and External Services section now say so.
 * Fix: the SEO meta box loaded neither its stylesheet nor its script. Both were registered but missing from the package, and the inline copies the template printed as a fallback were added to handles that had already been printed, so WordPress discarded them.
 
 = 1.4.0 =

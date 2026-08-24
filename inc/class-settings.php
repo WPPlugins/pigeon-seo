@@ -39,7 +39,6 @@ class SEOPigeon_Settings {
             'enable_meta_generation'  => true,
             'enable_alt_text_generation' => false,
             'title_separator'       => '|',
-            'seopigeon_website_key' => '',
         ];
         
         $settings = get_option(self::OPTION_NAME, []);
@@ -63,14 +62,6 @@ class SEOPigeon_Settings {
         return update_option(self::OPTION_NAME, $sanitized);
     }
     
-    /**
-     * Get Pigeon SEO website key (for API calls to seopigeon.com).
-     *
-     * @return string Website API key
-     */
-    public static function get_website_key() {
-        return self::get('seopigeon_website_key', '');
-    }
 
     /**
      * Get a specific setting value
@@ -127,10 +118,6 @@ class SEOPigeon_Settings {
         
         foreach ($settings as $key => $value) {
             switch ($key) {
-                case 'seopigeon_website_key':
-                    $sanitized[$key] = sanitize_text_field($value);
-                    break;
-
                 case 'enable_sitemap':
                 case 'enable_title_generation':
                 case 'enable_meta_generation':
@@ -181,14 +168,8 @@ class SEOPigeon_Settings {
         
         // Handle form submission
         if (isset($_POST['seopigeon_settings_nonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['seopigeon_settings_nonce'])), 'seopigeon_save_settings')) {
-            $new_website_key = isset($_POST['seopigeon_website_key']) ? sanitize_text_field(wp_unslash($_POST['seopigeon_website_key'])) : '';
-            // Preserve existing key when field is empty (password fields may not submit masked values)
-            if (empty($new_website_key) && !empty($settings['seopigeon_website_key'])) {
-                $new_website_key = $settings['seopigeon_website_key'];
-            }
             $new_settings = array_merge($settings, [
-                'enable_sitemap'        => isset($_POST['enable_sitemap']),
-                'seopigeon_website_key' => $new_website_key,
+                'enable_sitemap' => isset($_POST['enable_sitemap']),
             ]);
 
             // IndexNow is stored in its own option (see inc/indexnow.php) so it
@@ -202,9 +183,6 @@ class SEOPigeon_Settings {
             }
 
             if (self::save_settings($new_settings)) {
-                if (!empty($new_website_key) && empty($settings['seopigeon_website_key'])) {
-                    seopigeon_activate_license_and_grant_bonus($new_website_key);
-                }
                 $message = __('Settings saved successfully.', 'pigeon-seo');
                 $message_type = 'success';
             } else {
@@ -229,14 +207,6 @@ class SEOPigeon_Settings {
                 <?php wp_nonce_field('seopigeon_save_settings', 'seopigeon_settings_nonce'); ?>
                 
                 <table class="form-table">
-                    <tr>
-                        <th scope="row"><label for="seopigeon_website_key"><?php esc_html_e('Pigeon SEO Website Key', 'pigeon-seo'); ?></label></th>
-                        <td>
-                            <input type="password" name="seopigeon_website_key" id="seopigeon_website_key" value="<?php echo esc_attr($settings['seopigeon_website_key'] ?? ''); ?>" class="regular-text" autocomplete="off">
-                            <p class="description"><?php esc_html_e('API key from your Pigeon SEO account dashboard (Website Key). Required for token purchases and sync. Leave blank to keep current key.', 'pigeon-seo'); ?></p>
-                        </td>
-                    </tr>
-                    
                     <tr>
                         <th scope="row"><?php esc_html_e('XML Sitemap', 'pigeon-seo'); ?></th>
                         <td>
