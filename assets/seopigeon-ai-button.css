@@ -1,0 +1,120 @@
+/**
+ * Pigeon SEO - Generate with AI button styles (Figma design)
+ * https://www.figma.com/design/IyW3OlgBHRTs8x3UaJA0Pz/Untitled?node-id=19-83
+ */
+.seopigeon-ai-btn .seopigeon-ai-icon,
+.seopigeon-generate-ai .seopigeon-ai-icon,
+.seopigeon-generate-alt-only .seopigeon-ai-icon,
+.seopigeon-generate-caption-only .seopigeon-ai-icon,
+.seopigeon-generate-description-only .seopigeon-ai-icon,
+.seopigeon-generate-title-only .seopigeon-ai-icon {
+    flex-shrink: 0;
+}
+
+.seopigeon-ai-btn,
+.seopigeon-generate-ai,
+.seopigeon-generate-alt-only,
+.seopigeon-generate-caption-only,
+.seopigeon-generate-description-only,
+.seopigeon-generate-title-only,
+.seopigeon-generate-all-metadata,
+.seopigeon-ai-btn-figma,
+.sp-generate-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    padding: 6px 12px !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    color: #fff !important;
+    background: linear-gradient(90deg, #615fff, #9810fa) !important;
+    border: none !important;
+    border-radius: 10px !important;
+    box-shadow: 0px 1px 3px 0px rgba(0,0,0,0.1), 0px 1px 2px 0px rgba(0,0,0,0.1) !important;
+    cursor: pointer !important;
+    transition: opacity 0.2s ease, box-shadow 0.2s ease !important;
+    white-space: nowrap !important;
+}
+
+.seopigeon-ai-btn:hover,
+.seopigeon-generate-ai:hover,
+.seopigeon-generate-alt-only:hover,
+.seopigeon-generate-caption-only:hover,
+.seopigeon-generate-description-only:hover,
+.seopigeon-generate-title-only:hover,
+.seopigeon-generate-all-metadata:hover,
+.seopigeon-ai-btn-figma:hover,
+.sp-generate-btn:hover {
+    opacity: 0.95 !important;
+    box-shadow: 0px 2px 6px 0px rgba(0,0,0,0.15), 0px 2px 4px 0px rgba(0,0,0,0.1) !important;
+}
+
+.seopigeon-ai-btn:disabled,
+.seopigeon-generate-ai:disabled,
+.seopigeon-generate-alt-only:disabled,
+.seopigeon-generate-caption-only:disabled,
+.seopigeon-generate-description-only:disabled,
+.seopigeon-generate-title-only:disabled,
+.seopigeon-generate-all-metadata:disabled,
+.seopigeon-ai-btn-figma:disabled,
+.sp-generate-btn:disabled {
+    opacity: 0.6 !important;
+    cursor: not-allowed !important;
+}
+
+/* Media/attachment page: label + button on same row (matches post meta) */
+.seopigeon-field-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    margin-bottom: 8px !important;
+}
+
+.seopigeon-alt-btn-wrap-meta {
+    display: flex !important;
+    justify-content: flex-end !important;
+    margin-bottom: 8px !important;
+}
+
+.seopigeon-alt-btn-wrap-below {
+    justify-content: flex-start !important;
+    margin-top: 8px !important;
+    margin-bottom: 0 !important;
+}
+
+.wp_attachment_details .seopigeon-field-header .seopigeon-alt-btn-wrap-meta {
+    margin-bottom: 0 !important;
+}
+
+/* Title button beside Add Media link */
+.seopigeon-header-btn {
+    margin-left: 8px !important;
+    vertical-align: middle !important;
+}
+
+/* Match alt textarea width to caption textarea */
+.wp_attachment_details #attachment_alt {
+    max-width: none !important;
+    width: 100% !important;
+}
+
+/* Selected keywords display below "Choose your keywords" */
+.seopigeon-selected-keywords-display {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.seopigeon-keyword-tag-display {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    background: #e8f0fe;
+    border: 1px solid #a8c7fa;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #1a73e8;
+    line-height: 1.2;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
