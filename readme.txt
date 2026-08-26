@@ -4,7 +4,7 @@ Tags: seo, meta tags, sitemap, schema, indexnow
 Requires at least: 5.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.5.11
+Stable tag: 1.5.13
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -95,6 +95,14 @@ Redirects is a Premium feature available in Pigeon SEO Premium. The free version
 4. Global SEO defaults: title template, description length and AI options
 
 == Changelog ==
+
+= 1.5.13 =
+* Fix: the llms.txt editor could not save. Its validator allowed no brackets or parentheses, so the markdown links the plugin itself writes — "- [Title](https://…)" — were rejected as invalid characters. Non-English site names failed for the same reason.
+* The robots.txt editor had the same restriction and now accepts comments containing brackets, and non-English paths.
+
+= 1.5.12 =
+* Fix: Import from Yoast had no way in. Taking it out of the menu in 1.5.0 left the page reachable only by typing its address; it is linked from the Dashboard now.
+* The upgrade notes no longer list a 404 monitor among what Premium adds. Premium logs 404s but ships no screen to read them, so it was promising something you cannot look at.
 
 = 1.5.11 =
 * The icons are out of the Import from Yoast markup, not merely hidden — headings and both buttons.

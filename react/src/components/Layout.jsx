@@ -198,7 +198,7 @@ const Layout = ({ children }) => {
         <div className="pg-token-card">
           <div className="pg-token-label">PIGEON SEO PREMIUM</div>
           <div style={{ fontSize: 11.5, color: 'var(--pg-muted)', margin: '6px 0 10px', lineHeight: 1.5 }}>
-            Redirects, AI titles and descriptions, and the 404 monitor.
+            Redirects, AI titles and descriptions, and the image tools.
           </div>
           <a
             href="https://seopigeon.com/pricing"

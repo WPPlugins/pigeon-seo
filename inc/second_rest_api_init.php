@@ -459,9 +459,22 @@ if (!function_exists('seopigeon_rest_save_robots_txt')) {
         
         // Basic validation: allow alphanumeric, common symbols, newlines
         // This prevents PHP code injection and other malicious content
-        $allowed_pattern = '/^[a-zA-Z0-9\s\-\_\.\:\/\*\#\n\r\,\=\$\@\+\?\&\%\;]*$/';
-        if (!preg_match($allowed_pattern, $content)) {
-            return new WP_Error('invalid_content', 'Content contains invalid characters for robots.txt', ['status' => 400]);
+        /*
+         * Reject what is actually dangerous rather than allow-listing characters.
+         *
+         * The old allow-list was written for ASCII robots.txt and rejected
+         * anything outside it — including the brackets and parentheses of a URL
+         * comment, and every non-English character. It called itself protection
+         * against PHP injection, but a .txt file is not executed; what matters
+         * is that nobody can talk the server into treating it as PHP.
+         */
+        if (preg_match('/<\\?(?:php|=)/i', $content)) {
+            return new WP_Error('invalid_content', 'Content may not contain PHP tags', ['status' => 400]);
+        }
+
+        // Control characters other than tab, newline and carriage return.
+        if (preg_match('/[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F]/', $content)) {
+            return new WP_Error('invalid_content', 'Content contains control characters', ['status' => 400]);
         }
         
         // Limit content size (10KB max)
@@ -947,10 +960,22 @@ if (!function_exists('seopigeon_rest_save_llms_txt')) {
             return new WP_Error('invalid_content', 'Content must be a string', ['status' => 400]);
         }
         
-        // Basic validation for llms.txt format (similar to robots.txt)
-        $allowed_pattern = '/^[a-zA-Z0-9\s\-\_\.\:\/\*\#\n\r\,\=\$\@\+\?\&\%\;\!\<\>]*$/';
-        if (!preg_match($allowed_pattern, $content)) {
-            return new WP_Error('invalid_content', 'Content contains invalid characters', ['status' => 400]);
+        /*
+         * llms.txt is markdown, so it needs brackets, parentheses and quotes —
+         * none of which the old allow-list permitted. The file this plugin
+         * generates could not be saved back: every link it writes, of the form
+         * - [Title](https://…), failed validation with a 400.
+         *
+         * Non-English site names failed for the same reason. What is checked
+         * now is the thing that would actually matter: that the file cannot
+         * carry PHP, and that it holds text rather than binary.
+         */
+        if (preg_match('/<\\?(?:php|=)/i', $content)) {
+            return new WP_Error('invalid_content', 'Content may not contain PHP tags', ['status' => 400]);
+        }
+
+        if (preg_match('/[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F]/', $content)) {
+            return new WP_Error('invalid_content', 'Content contains control characters', ['status' => 400]);
         }
         
         // Limit content size (50KB max for llms.txt)

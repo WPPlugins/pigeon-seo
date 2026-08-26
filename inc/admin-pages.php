@@ -130,7 +130,7 @@ add_action('admin_menu', function() {
     );
     /*
      * Registered without a parent: the screen still answers at
-     * ?page=seopigeon-import-yoast, and is linked from Settings, but it does not
+     * ?page=seopigeon-import-yoast, and is linked from the Dashboard, but it does not
      * take a permanent slot in the menu. Importing from Yoast is something you
      * do once, on the day you switch.
      */

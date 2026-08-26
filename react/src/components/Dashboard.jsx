@@ -106,13 +106,30 @@ const Dashboard = () => (
       ))}
     </div>
 
+    {/*
+      The importer has no menu entry — it is a one-off, run on the day you switch
+      — so it needs a way in from somewhere. This is it.
+    */}
+    <div className="pg-card">
+      <div className="pg-card-head"><span className="pg-card-title">Moving from another plugin</span></div>
+      <div className="pg-card-body">
+        <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.6, color: 'var(--pg-muted)' }}>
+          Bring your titles, descriptions and keywords across from Yoast SEO. Values you have
+          already set in Pigeon SEO are kept; only empty fields are filled.
+        </p>
+        <a href="admin.php?page=seopigeon-import-yoast" className="pg-btn pg-btn-sm">
+          Import from Yoast
+        </a>
+      </div>
+    </div>
+
     {/* Premium's dashboard has this row too, listing what the tier adds. */}
     <div className="pg-card">
       <div className="pg-card-head"><span className="pg-card-title">Premium features</span></div>
       <div className="pg-row" style={{ gap: 12, padding: '13px 18px', borderTop: '1px solid var(--pg-border)' }}>
         <span className="pg-dot" style={{ background: 'var(--pg-amber-mid)' }} />
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: 13, fontWeight: 700 }}>Redirects, AI titles and descriptions, and the 404 monitor</div>
+          <div style={{ fontSize: 13, fontWeight: 700 }}>Redirects, AI titles and descriptions, and the image tools</div>
           <div style={{ fontSize: 11.5, fontWeight: 500, color: 'var(--pg-light)' }}>Included with Pigeon SEO Premium.</div>
         </div>
         <div style={{ marginLeft: 'auto' }}>
