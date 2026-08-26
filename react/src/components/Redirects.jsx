@@ -33,19 +33,10 @@ const IconLock = () => (
 
 const Redirects = () => (
   <div>
+    {/* One call to action on the page, at the foot of the list it belongs to. */}
     <PageHead
       title="Redirects"
       sub="Send old URLs somewhere useful, so visitors and search engines stop landing on pages that no longer exist."
-      actions={
-        <a
-          href="https://seopigeon.com/pricing"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="pg-btn pg-btn-primary"
-        >
-          See Premium
-        </a>
-      }
     />
 
     <Card title="What Premium adds">
@@ -78,12 +69,16 @@ const Redirects = () => (
       ))}
 
       {/* The list ends in the thing it is asking for, rather than only the header button. */}
-      <div className="pg-row" style={{ padding: '13px 18px', borderTop: '1px solid var(--pg-border)' }}>
+      <div
+        className="pg-row"
+        style={{ justifyContent: 'center', padding: '18px', borderTop: '1px solid var(--pg-border)' }}
+      >
         <a
           href="https://seopigeon.com/pricing"
           target="_blank"
           rel="noopener noreferrer"
-          className="pg-btn pg-btn-lock pg-btn-sm"
+          className="pg-btn pg-btn-lock"
+          style={{ padding: '11px 22px', fontSize: 13.5 }}
         >
           <IconLock />
           See Premium

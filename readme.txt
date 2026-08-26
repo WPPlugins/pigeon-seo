@@ -4,7 +4,7 @@ Tags: seo, meta tags, sitemap, schema, indexnow
 Requires at least: 5.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.5.15
+Stable tag: 1.5.16
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -101,6 +101,9 @@ Redirects is a Premium feature available in Pigeon SEO Premium. The free version
 4. Global SEO defaults: title template, description length and AI options
 
 == Changelog ==
+
+= 1.5.16 =
+* Redirects: one call to action instead of two. The button in the page header is gone; the one at the foot of the feature list is larger and centred.
 
 = 1.5.15 =
 * The WordPress menu now carries the Pigeon SEO mark instead of a generic dashicon, so Free and Premium look like one plugin in the one place you always see.
