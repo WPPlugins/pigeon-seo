@@ -4,7 +4,7 @@ Tags: seo, meta tags, sitemap, schema, indexnow
 Requires at least: 5.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.5.13
+Stable tag: 1.5.15
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -77,7 +77,13 @@ This download contains no AI generation code, so it makes no such calls and need
 
 = Is this plugin GDPR compliant? =
 
-The plugin does not collect or transmit any visitor data. Only post content provided by the site administrator is sent to the AI service when explicitly requested. See the External Services section for full details.
+The plugin stores nothing that identifies a visitor: no IP addresses, no browser user-agent strings, no referring URLs, and it sends nothing about them anywhere.
+
+404 logging is the one feature that writes anything about incoming traffic, and it is off until you switch it on in Settings. When it is on it records the address that was requested and how many times, and nothing else; entries are deleted after 30 days.
+
+Versions before 1.5.14 logged every 404 automatically and also stored the referring URL, the full user-agent string and a hashed IP address. A hashed IP is not anonymous — the same visitor produces the same value every time — so 1.5.14 stops recording all three and empties those columns on upgrade.
+
+This download contains no AI generation code, so no content is sent to an AI service. See the External Services section for full details.
 
 = Can I use my own OpenAI API key? =
 
@@ -95,6 +101,16 @@ Redirects is a Premium feature available in Pigeon SEO Premium. The free version
 4. Global SEO defaults: title template, description length and AI options
 
 == Changelog ==
+
+= 1.5.15 =
+* The WordPress menu now carries the Pigeon SEO mark instead of a generic dashicon, so Free and Premium look like one plugin in the one place you always see.
+* Removed the second card on the Redirects page — the feature list above it already said what Premium adds — and moved its link to the foot of that list.
+
+= 1.5.14 =
+* Privacy: 404 logging no longer records anything about the visitor. Every 404 used to store the referring URL, the full browser user-agent string and a hashed IP address — a hashed IP is stable per visitor, so it identifies them — and it was kept indefinitely with no screen to view it, export it or delete it, while this readme said no visitor data was collected.
+* 404 logging is now off unless you turn it on in Settings, records only the requested address and a hit count, and deletes entries after 30 days.
+* On upgrade, the referrer, user_agent and ip_address columns written by earlier versions are emptied.
+* Fix: pressing Save Settings without changing anything reported "Failed to save settings."
 
 = 1.5.13 =
 * Fix: the llms.txt editor could not save. Its validator allowed no brackets or parentheses, so the markdown links the plugin itself writes — "- [Title](https://…)" — were rejected as invalid characters. Non-English site names failed for the same reason.

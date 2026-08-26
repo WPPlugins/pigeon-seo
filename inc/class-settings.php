@@ -58,7 +58,17 @@ class SEOPigeon_Settings {
     public static function save_settings($settings) {
         // Sanitize settings before saving
         $sanitized = self::sanitize_settings($settings);
-        
+
+        /*
+         * update_option() returns false when the stored value is identical, which
+         * is not a failure — it reported "Failed to save settings." to anyone who
+         * pressed Save without touching this blob, including anyone flipping a
+         * toggle that lives in an option of its own.
+         */
+        if ($sanitized === get_option(self::OPTION_NAME)) {
+            return true;
+        }
+
         return update_option(self::OPTION_NAME, $sanitized);
     }
     
@@ -182,6 +192,10 @@ class SEOPigeon_Settings {
                 }
             }
 
+
+            // 404 logging is its own option so the toggle cannot be lost when
+            // the settings blob is replaced wholesale.
+            update_option('seopigeon_404_logging', isset($_POST['enable_404_logging']), false);
             if (self::save_settings($new_settings)) {
                 $message = __('Settings saved successfully.', 'pigeon-seo');
                 $message_type = 'success';
@@ -258,6 +272,18 @@ class SEOPigeon_Settings {
                                     </p>
                                 <?php endif; ?>
                             <?php endif; ?>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><?php esc_html_e('404 logging', 'pigeon-seo'); ?></th>
+                        <td>
+                            <label>
+                                <input type="checkbox" name="enable_404_logging" <?php checked(get_option('seopigeon_404_logging', false)); ?>>
+                                <?php esc_html_e('Record which URLs return 404, and how often', 'pigeon-seo'); ?>
+                            </label>
+                            <p class="description">
+                                <?php esc_html_e('Off by default. Only the address and a hit count are stored — nothing about the visitor who asked for it — and entries are removed after 30 days.', 'pigeon-seo'); ?>
+                            </p>
                         </td>
                     </tr>
                 </table>

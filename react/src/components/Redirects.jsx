@@ -76,15 +76,9 @@ const Redirects = () => (
           </div>
         </div>
       ))}
-    </Card>
 
-    <Card title="Until then">
-      <div className="pg-card-body">
-        <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.6, color: 'var(--pg-muted)' }}>
-          WordPress keeps serving the old URL for a while after a slug changes, but it does not
-          survive a permalink change or a deleted post. Those become 404s with nothing pointing
-          anywhere.
-        </p>
+      {/* The list ends in the thing it is asking for, rather than only the header button. */}
+      <div className="pg-row" style={{ padding: '13px 18px', borderTop: '1px solid var(--pg-border)' }}>
         <a
           href="https://seopigeon.com/pricing"
           target="_blank"

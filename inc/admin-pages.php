@@ -107,7 +107,9 @@ add_action('in_admin_header', function () {
 });
 
 add_action('admin_menu', function() {
-    add_menu_page('Pigeon SEO', 'Pigeon SEO', 'manage_options', 'seopigeon-free', 'seopigeon_render_react', 'dashicons-chart-line', 100);
+    // The same mark Premium puts in the menu — a generic dashicon here made the
+    // two tiers look like two unrelated plugins in the one place you always see.
+    add_menu_page('Pigeon SEO', 'Pigeon SEO', 'manage_options', 'seopigeon-free', 'seopigeon_render_react', SEOPIGEON_PLUGIN_URL . 'assets/logo-menu.svg', 100);
     add_submenu_page('seopigeon-free', 'Dashboard', 'Dashboard', 'manage_options', 'seopigeon-free', 'seopigeon_render_react');
     /*
      * Redirects sits in the WordPress menu, where Premium puts it, rather than
