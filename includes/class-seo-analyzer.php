@@ -58,13 +58,16 @@ class SEOPigeon_SEO_Analyzer {
 
         $final_score = min($score, 100);
 
-        // Determine status — matches React: ≥67 = Good, else Needs Improvement
+        // Bands and wording match Premium's panel: Good / Fair / Poor.
         if ($final_score >= 67) {
             $status      = 'good';
-            $status_text = $final_score === 100 ? 'Perfect' : 'Good';
+            $status_text = 'Good';
+        } elseif ($final_score >= 34) {
+            $status      = 'medium';
+            $status_text = 'Fair';
         } else {
-            $status      = $final_score >= 34 ? 'medium' : 'poor';
-            $status_text = 'Needs Improvement';
+            $status      = 'poor';
+            $status_text = 'Poor';
         }
         
         return [

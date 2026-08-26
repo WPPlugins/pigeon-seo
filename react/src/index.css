@@ -1,11 +1,11 @@
 /*
- * Pigeon SEO - Tailwind v4 CSS
+ * Pigeon SEO — global stylesheet for the admin bundle.
  *
- * We intentionally skip the preflight (base reset) so that Tailwind's
- * global `* { border: 0; margin: 0; padding: 0 }` rule does NOT bleed
- * into the WordPress admin outside our #seopigeon-meta-root container.
+ * Tailwind used to be imported here for its utilities. Nothing in src/ uses a
+ * Tailwind class any more, and shipping the utility layer means the bundle
+ * carries global class names — .hidden, .block, .fixed, .container — straight
+ * into wp-admin, where WordPress uses those same names for its own elements.
+ * Premium removed the imports for exactly this reason; the two are kept in step.
  *
- * Only theme tokens and utilities are imported.
+ * Everything the admin needs now lives in pigeon.css, scoped to our two roots.
  */
-@import "tailwindcss/theme";
-@import "tailwindcss/utilities";

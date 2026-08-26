@@ -49,15 +49,19 @@ function seopigeon_rest_save_settings($request) {
     
     $params = $request->get_json_params();
 
-    // Prepare settings array
-    $settings = [
-        'enableSitemap' => $params['autoGenerateSitemap'] ?? true,
-        'enableTitleGeneration' => $params['enableAiForAllPosts'] ?? false,
-        'enableMetaGeneration' => $params['enableAiForAllPosts'] ?? false,
-        'titleSeparator' => '|',
-    ];
-    
-    // Save main settings
+    /*
+     * Merge, never replace. save_settings() writes the whole option, so building
+     * a fresh array here dropped every key this endpoint does not know about —
+     * including enable_sitemap, which the Settings screen owns. The two screens
+     * wrote the same option in different key styles and quietly undid each
+     * other.
+     */
+    $settings = SEOPigeon_Settings::get_settings();
+
+    if (isset($params['autoGenerateSitemap'])) {
+        $settings['enable_sitemap'] = (bool) $params['autoGenerateSitemap'];
+    }
+
     SEOPigeon_Settings::save_settings($settings);
     
     // Save indexed taxonomies if provided

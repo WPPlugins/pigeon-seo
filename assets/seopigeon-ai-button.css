@@ -25,12 +25,15 @@
     justify-content: center !important;
     gap: 6px !important;
     padding: 6px 12px !important;
-    font-size: 12px !important;
-    font-weight: 500 !important;
-    color: #fff !important;
-    background: linear-gradient(90deg, #615fff, #9810fa) !important;
-    border: none !important;
-    border-radius: 10px !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    /* The design draws these as a soft brand chip beside a field label, not a
+       purple gradient. The !important here was overriding the inline styles the
+       React button sets, so the panel kept rendering the old treatment. */
+    color: #b04f00 !important;
+    background: #FFF3E9 !important;
+    border: 1px solid #f6d3b3 !important;
+    border-radius: 9px !important;
     box-shadow: 0px 1px 3px 0px rgba(0,0,0,0.1), 0px 1px 2px 0px rgba(0,0,0,0.1) !important;
     cursor: pointer !important;
     transition: opacity 0.2s ease, box-shadow 0.2s ease !important;
@@ -46,8 +49,8 @@
 .seopigeon-generate-all-metadata:hover,
 .seopigeon-ai-btn-figma:hover,
 .sp-generate-btn:hover {
-    opacity: 0.95 !important;
-    box-shadow: 0px 2px 6px 0px rgba(0,0,0,0.15), 0px 2px 4px 0px rgba(0,0,0,0.1) !important;
+    background: #ffe9d6 !important;
+    box-shadow: none !important;
 }
 
 .seopigeon-ai-btn:disabled,

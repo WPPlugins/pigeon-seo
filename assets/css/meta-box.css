@@ -1,11 +1,58 @@
-/* SEO Meta Box Styles - Converted from GitHub */
+/*
+ * SEO Meta Box.
+ *
+ * The panel used to be indigo and violet — its own palette, shared with nothing
+ * else — while Premium's meta box is the brand orange on white. Anyone moving
+ * from one to the other met what looked like a different plugin. The colours
+ * below are Premium's design tokens, declared here because this markup is
+ * printed by PHP and sits outside the React app that normally carries them.
+ */
 .seopigeon-meta-box {
-  background: #FFF;
+  --pg-brand: #EB6A00;
+  --pg-brand-dark: #b04f00;
+  --pg-brand-darker: #7a3800;
+  --pg-brand-soft: #FFF3E9;
+  --pg-brand-border: #f6d3b3;
+  --pg-ink: #14181f;
+  --pg-secondary: #3d4756;
+  --pg-muted: #667085;
+  --pg-light: #8a93a2;
+  --pg-surface: #fff;
+  --pg-subtle: #fbfbfc;
+  --pg-rail-3: #f2f3f6;
+  --pg-border: #e6e8ec;
+  --pg-border-input: #d8dbe1;
+  --pg-app: #f6f7f9;
+  --pg-rail-2: #f0f1f4;
+  --pg-disabled: #a6adb9;
+  --pg-green-bg: #dcfce7;
+  --pg-green: #15803d;
+  --pg-green-mid: #22c55e;
+  --pg-amber-bg: #fef3c7;
+  --pg-amber: #92400e;
+  --pg-amber-mid: #f59e0b;
+  --pg-red-bg: #fee2e2;
+  --pg-red: #b91c1c;
+  --pg-red-mid: #ef4444;
+  --pg-font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --pg-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  background: var(--pg-surface);
   border-radius: 16px;
   padding: 24px;
   max-width: 672px;
   margin: 0 auto;
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.08), 0 8px 32px 0 rgba(0, 0, 0, 0.06);
+  font-family: var(--pg-font);
+  color: var(--pg-ink);
+}
+
+/* wp-admin styles form controls globally; they do not inherit the family. */
+.seopigeon-meta-box input,
+.seopigeon-meta-box textarea,
+.seopigeon-meta-box select,
+.seopigeon-meta-box button {
+  font-family: inherit;
 }
 
 .seopigeon-meta-box .header {
@@ -24,7 +71,7 @@
 .seopigeon-meta-box .logo {
   width: 32px;
   height: 32px;
-  background: linear-gradient(135deg, #6366F1, #7C3AED);
+  background: var(--pg-brand);
   border-radius: 8px;
   display: flex;
   align-items: center;
@@ -97,12 +144,13 @@
 .seopigeon-meta-box .field input:focus,
 .seopigeon-meta-box .field textarea:focus {
   outline: none;
-  border-color: #7C3AED;
+  border-color: var(--pg-brand);
+  box-shadow: 0 0 0 3px rgba(235, 106, 0, .15);
 }
 
 .seopigeon-meta-box .ai-btn {
-  background: #7C3AED;
-  color: white;
+  background: var(--pg-brand);
+  color: #fff;
   border: none;
   padding: 8px 16px;
   border-radius: 6px;
@@ -114,7 +162,7 @@
   white-space: nowrap;
 }
 
-.seopigeon-meta-box .ai-btn:hover { background: #6D28D9; }
+.seopigeon-meta-box .ai-btn:hover { background: var(--pg-brand-dark); }
 
 .seopigeon-meta-box .score-display {
   display: flex;
@@ -155,7 +203,10 @@
 
 /* Legacy styles for compatibility */
 .seopigeon-meta-box {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  /* Not the system stack: this rule sits after the one at the top of the file
+     and was quietly winning, so the panel stayed on the OS font while Premium
+     was set in Plus Jakarta. */
+  font-family: var(--pg-font);
   background: #FFF;
   border-radius: 16px;
   padding: 16px;
@@ -388,7 +439,7 @@
   letter-spacing: -0.15px;
 }
 
-.seopigeon-focus-keyword-field.set .seopigeon-focus-keyword-label { color: #4f46e5; }
+.seopigeon-focus-keyword-field.set .seopigeon-focus-keyword-label { color: var(--pg-brand-dark); }
 
 .seopigeon-focus-keyword-field .seopigeon-input {
   width: 100%;
@@ -531,8 +582,15 @@
 /* AI Button Row */
 .seopigeon-ai-btn-row {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-end;
+  gap: 6px;
   margin-bottom: 12px;
+  /* Take the rest of the header row, so the upsell underneath has the width to
+     read as one sentence instead of breaking after every few words. */
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 /* Input */
@@ -558,7 +616,7 @@
 .seopigeon-input:hover { border-color: #cbd5e1 !important; }
 .seopigeon-input:focus {
   outline: none !important;
-  border-color: #615fff !important;
+  border-color: var(--pg-brand) !important;
   box-shadow: 0 0 0 3px rgba(97, 95, 255, 0.15) !important;
 }
 
@@ -583,7 +641,7 @@
 .seopigeon-textarea:hover { border-color: #cbd5e1 !important; }
 .seopigeon-textarea:focus {
   outline: none !important;
-  border-color: #615fff !important;
+  border-color: var(--pg-brand) !important;
   box-shadow: 0 0 0 3px rgba(97, 95, 255, 0.15) !important;
 }
 
@@ -726,28 +784,13 @@
 .seopigeon-field-status.error { color: #FF1744; }
 
 /* AI Button */
+/* Shape only. Everything the chip looks like — fill, border, shadow, hover —
+   lives in assets/seopigeon-ai-button.css, which is byte-identical to Premium's
+   copy. Restating any of it here is how the two drifted apart: this file said
+   no shadow and an orange hover fill while Premium had a soft shadow and a
+   slightly deeper tint. */
 .seopigeon-ai-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 6px 12px;
-  font-size: 12px;
-  font-weight: 500;
-  color: #fff;
-  background: linear-gradient(90deg, #615fff, #9810fa);
-  border: none;
-  border-radius: 10px;
-  box-shadow: 0px 1px 3px 0px rgba(0,0,0,0.1), 0px 1px 2px 0px rgba(0,0,0,0.1);
-  cursor: pointer;
-  transition: opacity 0.2s ease, box-shadow 0.2s ease;
-  white-space: nowrap;
   flex-shrink: 0;
-}
-
-.seopigeon-ai-btn:hover {
-  opacity: 0.95;
-  box-shadow: 0px 2px 6px 0px rgba(0,0,0,0.15), 0px 2px 4px 0px rgba(0,0,0,0.1);
 }
 
 .seopigeon-ai-btn:disabled { opacity: 0.6; cursor: not-allowed; }
@@ -876,57 +919,6 @@
 }
 
 /* ── SERP Preview ── */
-.seopigeon-serp-preview {
-  margin: 0 0 20px 0;
-}
-.seopigeon-serp-label {
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: #94a3b8;
-  margin-bottom: 8px;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-.seopigeon-serp-box {
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  padding: 14px 16px;
-  background: #fff;
-  font-family: Arial, sans-serif;
-  max-width: 600px;
-}
-.seopigeon-serp-url {
-  font-size: 12px;
-  color: #0d652d;
-  margin-bottom: 2px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.seopigeon-serp-title {
-  font-size: 18px;
-  color: #1a0dab;
-  line-height: 1.3;
-  margin-bottom: 4px;
-  cursor: pointer;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.seopigeon-serp-title:hover { text-decoration: underline; }
-.seopigeon-serp-desc {
-  font-size: 13px;
-  color: #4d5156;
-  line-height: 1.55;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
 .seopigeon-analysis-card {
   background: #f8fafc;
   border-radius: 14px;
@@ -1146,15 +1138,595 @@
   opacity: 0.72;
 }
 
+/* Its own line under the button — as a flex item beside it, it overlapped. */
 .seopigeon-ai-upsell {
-  display: block;
-  margin-top: 6px;
-  font-size: 12px;
+  flex: 1 0 100%;
+  margin: 0;
+  text-align: right;
+  font-size: 11.5px;
   line-height: 1.5;
-  color: #64748B;
+  color: var(--pg-light);
 }
 
 .seopigeon-ai-upsell a {
-  color: #7C3AED;
+  color: var(--pg-brand-dark);
+  font-weight: 700;
+}
+
+/* Header: brand mark and wordmark, matching Premium's panel. */
+.seopigeon-meta-box .header-left img {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.seopigeon-meta-box .seopigeon-wordmark {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  color: var(--pg-ink);
+}
+
+/* ==========================================================================
+ * Premium parity.
+ *
+ * The panel was built before the design system and drew its own version of
+ * everything: 16px radius on a heavy drop shadow, indigo-tinted field cards,
+ * pill-shaped variable chips, a long "Needs Improvement (0%)" badge. Premium's
+ * panel is quieter — a bordered card, flat field rows, small square-ish chips,
+ * a short score pill — and the two sat side by side looking unrelated.
+ *
+ * These are last in the file so they win over the rules above without every one
+ * of them having to be rewritten in place.
+ * ========================================================================== */
+
+.seopigeon-meta-box {
+  border: 1px solid var(--pg-border);
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+}
+
+/* Header and score on one line, as Premium has them. */
+.seopigeon-meta-box .header {
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--pg-border);
+}
+
+.seopigeon-meta-box .header-left {
+  gap: 9px;
+}
+
+.seopigeon-meta-box .seopigeon-seo-score {
+  margin: 0 0 0 auto;
+  gap: 10px;
+  flex: 0 1 auto;
+}
+
+.seopigeon-meta-box .seopigeon-seo-score-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--pg-light);
+}
+
+.seopigeon-meta-box .seopigeon-seo-score-track {
+  max-width: 88px;
+  height: 6px;
+  background: var(--pg-rail-3);
+}
+
+.seopigeon-meta-box .seopigeon-seo-score-fill.good { background: var(--pg-green-mid, #22c55e); }
+.seopigeon-meta-box .seopigeon-seo-score-fill.medium { background: var(--pg-brand); }
+.seopigeon-meta-box .seopigeon-seo-score-fill.poor { background: #ef4444; }
+
+.seopigeon-meta-box .seopigeon-seo-score-badge {
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 0;
+  border-radius: 999px;
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.seopigeon-meta-box .seopigeon-seo-score-badge.good {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+/* Tabs: the active one is a white card, the rest sit on the rail. */
+.seopigeon-meta-box .tabs {
+  background: var(--pg-subtle);
+  border: 1px solid var(--pg-border);
+  border-radius: 11px;
+  padding: 3px;
+  gap: 3px;
+  margin-bottom: 16px;
+}
+
+.seopigeon-meta-box .tab {
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--pg-muted);
+  letter-spacing: normal;
+}
+
+.seopigeon-meta-box .tab:hover { color: var(--pg-ink); }
+
+.seopigeon-meta-box .tab.active {
+  background: var(--pg-surface);
+  border: 1px solid var(--pg-border);
+  color: var(--pg-ink);
+  box-shadow: 0 1px 3px rgba(16, 24, 40, .10);
+}
+
+/* Field rows are flat: the tinted, bordered card around each one was the
+   loudest difference from Premium, which separates fields with space alone. */
+.seopigeon-meta-box .seopigeon-focus-keyword-field,
+.seopigeon-meta-box .seopigeon-focus-keyword-field.set {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  gap: 8px;
+}
+
+.seopigeon-meta-box .seopigeon-focus-keyword-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--pg-secondary);
+  letter-spacing: normal;
+}
+
+.seopigeon-meta-box .seopigeon-label,
+.seopigeon-meta-box .field label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--pg-secondary);
+}
+
+.seopigeon-meta-box .seopigeon-input,
+.seopigeon-meta-box .seopigeon-textarea,
+.seopigeon-meta-box .field input,
+.seopigeon-meta-box .field textarea,
+.seopigeon-meta-box .seopigeon-focus-keyword-field .seopigeon-input {
+  border: 1px solid var(--pg-border-input) !important;
+  border-radius: 10px !important;
+  font-size: 13px;
+  color: var(--pg-ink);
+}
+
+.seopigeon-meta-box .seopigeon-input:focus,
+.seopigeon-meta-box .seopigeon-textarea:focus,
+.seopigeon-meta-box .field input:focus,
+.seopigeon-meta-box .field textarea:focus {
+  border-color: var(--pg-brand) !important;
+  box-shadow: 0 0 0 3px rgba(235, 106, 0, .15) !important;
+}
+
+/* Status badges beside a label: Premium's soft pills. */
+.seopigeon-meta-box .seopigeon-badge {
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 999px;
+}
+
+.seopigeon-meta-box .seopigeon-badge.success { background: #dcfce7; color: #15803d; }
+.seopigeon-meta-box .seopigeon-badge.warning { background: #fef3c7; color: #92400e; }
+.seopigeon-meta-box .seopigeon-badge.error { background: #fee2e2; color: #b91c1c; }
+
+/* Variable chips: bordered white, not pills. */
+.seopigeon-meta-box .seopigeon-variable-btn,
+.seopigeon-meta-box .seopigeon-variable-chip,
+.seopigeon-meta-box .seopigeon-title-variable {
+  padding: 4px 10px !important;
+  border: 1px solid var(--pg-border) !important;
+  border-radius: 6px !important;
+  background: var(--pg-surface) !important;
+  color: var(--pg-secondary) !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+}
+
+.seopigeon-meta-box .seopigeon-variable-btn:hover,
+.seopigeon-meta-box .seopigeon-variable-chip:hover,
+.seopigeon-meta-box .seopigeon-title-variable:hover {
+  border-color: var(--pg-brand-border) !important;
+  color: var(--pg-brand-dark) !important;
+}
+
+/* Counters are set in the mono face, as they are in Premium. */
+.seopigeon-meta-box .seopigeon-char-counter {
+  font-family: var(--pg-mono);
+  font-size: 11px;
+  color: var(--pg-light);
+}
+
+.seopigeon-meta-box .seopigeon-char-counter .current { color: var(--pg-secondary); font-weight: 700; }
+.seopigeon-meta-box .seopigeon-char-counter .recommended { color: var(--pg-light); }
+
+.seopigeon-meta-box .seopigeon-preview-label,
+.seopigeon-meta-box .seopigeon-section-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  color: var(--pg-light);
+}
+
+.seopigeon-meta-box .seopigeon-preview-card {
+  border-radius: 12px;
+}
+
+.seopigeon-meta-box .seopigeon-field,
+.seopigeon-meta-box .seopigeon-field.error {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.seopigeon-meta-box .seopigeon-field-header {
+  margin-bottom: 8px;
+}
+
+/* The real class names, measured against Premium's panel rather than guessed:
+   the earlier parity block named chips and counters that this markup does not
+   use, so those two carried on looking like the old design. */
+.seopigeon-meta-box {
+  color: var(--pg-ink);
+}
+
+.seopigeon-meta-box .seopigeon-var-chip {
+  padding: 4px 10px;
+  background: var(--pg-surface);
+  border: 1px solid var(--pg-border);
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--pg-secondary);
+}
+
+.seopigeon-meta-box .seopigeon-var-chip:hover {
+  background: var(--pg-brand-soft);
+  border-color: var(--pg-brand-border);
+  color: var(--pg-brand-dark);
+}
+
+.seopigeon-meta-box .seopigeon-vars-bar {
+  gap: 6px;
+}
+
+/* Premium reads "29 / 50–60 characters" once, on the same line as the bar and
+   hard against the right edge. This stacked instead, over 65px of height. */
+.seopigeon-meta-box .seopigeon-progress-row {
+  gap: 10px;
+  margin-top: 7px;
+}
+
+.seopigeon-meta-box .seopigeon-progress-bar {
+  flex: 1;
+  max-width: none;
+  height: 4px;
+  border-radius: 999px;
+}
+
+.seopigeon-meta-box .seopigeon-char-counter {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-family: var(--pg-mono);
+  font-size: 11px;
+  color: var(--pg-light);
+}
+
+
+/* ==========================================================================
+ * Parity, second pass. Measured against Premium's panel rather than guessed —
+ * the first pass styled class names this markup does not use, and these are
+ * the ones it actually carries.
+ * ========================================================================== */
+
+/* The search preview was set in Arial with the old blue-and-green SERP
+   treatment Google itself stopped using. Premium renders today's colours in
+   the panel's own face. */
+.seopigeon-meta-box .seopigeon-google-preview { font-family: inherit; }
+.seopigeon-meta-box .seopigeon-preview-title { font-size: 18px; color: #1a0dab; margin: 2px 0 4px; }
+.seopigeon-meta-box .seopigeon-preview-url { font-size: 12.5px; color: #4d5156; margin-bottom: 0; }
+.seopigeon-meta-box .seopigeon-preview-description { font-size: 13px; color: #4d5156; }
+.seopigeon-meta-box .seopigeon-google-preview-image-wrap { width: 120px; height: 90px; background: var(--pg-rail-3); }
+
+/* The description editor rendered 40px tall: .seopigeon-chip-input sets
+   min-height 40 and sits later in this file than .seopigeon-textarea's 100,
+   at equal specificity, and the element carries both. */
+.seopigeon-meta-box .seopigeon-textarea.seopigeon-chip-input { min-height: 82px; }
+
+/* A score of 34–66 reads "Fair" — but only .good and .poor were ever applied,
+   so Fair arrived on a red pill. */
+.seopigeon-meta-box .seopigeon-seo-score-badge.medium { background: var(--pg-amber-bg); color: var(--pg-amber); }
+.seopigeon-meta-box .seopigeon-seo-score-fill.medium { background: var(--pg-red-mid); }
+
+/* Premium's character rail is amber until the field is in range, then green,
+   then red past the ceiling. This one was green from the first character. */
+.seopigeon-meta-box .seopigeon-progress-fill { background: var(--pg-amber-mid); }
+.seopigeon-meta-box .seopigeon-progress-fill.success { background: var(--pg-green-mid); }
+.seopigeon-meta-box .seopigeon-progress-fill.warning { background: var(--pg-amber-mid); }
+.seopigeon-meta-box .seopigeon-progress-fill.error { background: var(--pg-red-mid); }
+
+/* Keyword chips: soft tokens rather than a solid emerald pill, and the box
+   stops turning indigo the moment a keyword is set — that tint is left over
+   from the palette this plugin no longer uses.
+
+   Scoped to .seopigeon-meta-box on purpose: these three class names are also
+   used by the taxonomy term screen, which loads this stylesheet and relies on
+   its own inline block winning. */
+.seopigeon-meta-box .seopigeon-keyword-tag {
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  font-size: 12.5px;
   font-weight: 600;
 }
+.seopigeon-meta-box .seopigeon-keyword-tag.primary { background: var(--pg-green-bg); color: var(--pg-green); }
+.seopigeon-meta-box .seopigeon-keyword-tag.secondary { background: var(--pg-rail-2); color: var(--pg-secondary); }
+.seopigeon-meta-box .seopigeon-keyword-tag .tag-remove { color: currentColor; opacity: .6; }
+.seopigeon-meta-box .seopigeon-keyword-tag .tag-remove:hover { opacity: 1; }
+.seopigeon-meta-box .seopigeon-keyword-tags-wrapper {
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--pg-border-input);
+  border-radius: 10px;
+}
+.seopigeon-meta-box .seopigeon-focus-keyword-field.set .seopigeon-keyword-tags-wrapper,
+.seopigeon-meta-box .seopigeon-focus-keyword-field.set .seopigeon-input {
+  border-color: var(--pg-border-input) !important;
+}
+.seopigeon-meta-box .seopigeon-focus-keyword-field.set .seopigeon-focus-keyword-label { color: var(--pg-secondary); }
+.seopigeon-meta-box .seopigeon-keyword-input { font-size: 13px; color: var(--pg-ink); }
+
+/* Third pass, measured element by element against Premium's panel with both
+   plugins open side by side. What was left was the furniture around the fields
+   rather than the fields themselves. */
+
+/* Premium's tab strip is a full-width band on the app grey with a hairline
+   under it — not a rounded, railed box floating inside the panel. It runs edge
+   to edge, so it is pulled out through the panel's own padding. */
+.seopigeon-meta-box .tabs {
+  gap: 2px;
+  padding: 6px;
+  margin: 0 -18px 16px;
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--pg-border);
+  background: var(--pg-app);
+}
+
+.seopigeon-meta-box .tab {
+  padding: 9px 14px;
+  border-radius: 9px;
+  color: var(--pg-light);
+  /* An old line-height: 20px was making these 4px taller than Premium's. */
+  line-height: normal;
+}
+
+.seopigeon-meta-box .tab.active {
+  background: #fff;
+  border: 0;
+  color: var(--pg-ink);
+  box-shadow: 0px 1px 3px 0px rgba(0,0,0,0.1), 0px 1px 2px 0px rgba(0,0,0,0.1);
+}
+
+/* The header sits above the strip, so its own rule closes the gap. */
+.seopigeon-meta-box .header {
+  padding-bottom: 0;
+  border-bottom: 0;
+  margin-bottom: 14px;
+}
+
+.seopigeon-meta-box .seopigeon-seo-score-badge {
+  padding: 3px 10px;
+  font-size: 11.5px;
+}
+
+.seopigeon-meta-box .seopigeon-preview-card {
+  border-radius: 14px;
+}
+
+/* Content analysis: Premium's checklist card, one bordered box with a row per
+   rule, rather than four stat tiles — one of which reported a keyword density
+   of exactly 0.5% no matter what the post said. */
+.seopigeon-meta-box .seopigeon-analysis-header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  color: var(--pg-light);
+}
+
+.seopigeon-meta-box .seopigeon-analysis-list {
+  background: #fff;
+  border: 1px solid var(--pg-border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.seopigeon-meta-box .seopigeon-analysis-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 14px;
+  border-top: 1px solid var(--pg-border);
+}
+
+.seopigeon-meta-box .seopigeon-analysis-row:first-child { border-top: 0; }
+
+.seopigeon-meta-box .seopigeon-analysis-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.seopigeon-meta-box .seopigeon-analysis-state.good { background: var(--pg-green-bg); color: var(--pg-green); }
+.seopigeon-meta-box .seopigeon-analysis-state.warn { background: var(--pg-amber-bg); color: var(--pg-amber); }
+.seopigeon-meta-box .seopigeon-analysis-state.bad { background: var(--pg-red-bg); color: var(--pg-red); }
+
+.seopigeon-meta-box .seopigeon-analysis-rule {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--pg-secondary);
+}
+
+.seopigeon-meta-box .seopigeon-analysis-result {
+  margin-top: 1px;
+  font-size: 11.5px;
+  color: var(--pg-light);
+}
+
+/* The locked chip reads at full strength. It was set at 72% opacity, which put
+   the label somewhere between the brand and the page behind it and made the
+   button look disabled when it is not — pressing it explains itself. Colour is
+   left to seopigeon-ai-button.css, which is Premium's file verbatim; with the
+   opacity gone this lands on exactly Premium's #b04f00. */
+.seopigeon-meta-box .seopigeon-ai-btn--locked {
+  opacity: 1;
+}
+
+.seopigeon-meta-box .seopigeon-lock-icon {
+  flex-shrink: 0;
+  opacity: .8;
+}
+
+/* What Premium adds, in a dialog rather than a sentence that disappears. */
+.seopigeon-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100010;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(16, 24, 40, .45);
+}
+
+.seopigeon-modal {
+  width: 100%;
+  max-width: 460px;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(16, 24, 40, .24);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: #14181f;
+  overflow: hidden;
+}
+
+.seopigeon-modal-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 16px 18px;
+  border-bottom: 1px solid #e6e8ec;
+  font-size: 15px;
+}
+
+.seopigeon-modal-pill {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #FFF3E9;
+  color: #b04f00;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+
+.seopigeon-modal-x {
+  margin-left: auto;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e6e8ec;
+  border-radius: 8px;
+  background: #fff;
+  color: #667085;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.seopigeon-modal-x:hover { background: #f2f3f6; color: #14181f; }
+
+.seopigeon-modal-body { padding: 18px; }
+
+.seopigeon-modal-lead {
+  margin: 0 0 14px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #667085;
+}
+
+.seopigeon-modal-list {
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.seopigeon-modal-list li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+}
+
+.seopigeon-modal-list svg { color: #EB6A00; flex-shrink: 0; }
+
+.seopigeon-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.seopigeon-modal-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  border: 1px solid #d8dbe1;
+  border-radius: 9px;
+  background: #fff;
+  color: #3d4756;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.seopigeon-modal-btn:hover { background: #f2f3f6; color: #14181f; }
+
+.seopigeon-modal-btn--primary {
+  background: #EB6A00;
+  border-color: #EB6A00;
+  color: #fff;
+}
+
+.seopigeon-modal-btn--primary:hover { background: #b04f00; border-color: #b04f00; color: #fff; }

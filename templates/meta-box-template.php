@@ -37,6 +37,7 @@ $seopigeon_schema_type = $data['schema_type'];
 
 $seopigeon_word_count = $data['word_count'];
 $seopigeon_paragraphs = $data['paragraphs'];
+$seopigeon_content_rules = $data['content_rules'];
 $seopigeon_reading_time = $data['reading_time'];
 
 $seopigeon_site_name = $data['site_name'];
@@ -46,7 +47,7 @@ $seopigeon_seo_score = $data['seo_score'];
 $seopigeon_seo_status_text = $data['seo_status_text'];
 
 // AI icon HTML for "Generate with AI" buttons
-$seopigeon_ai_icon_html = '<img src="' . esc_url(SEOPIGEON_PLUGIN_URL . 'assets/seopigeon-ai-icon.svg') . '" alt="" class="seopigeon-ai-icon" width="12" height="12">';
+$seopigeon_ai_icon_html = '<svg class="seopigeon-ai-icon" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.967 7.748c-.045-.173-.135-.331-.261-.457-.126-.126-.284-.216-.457-.261L1.182 6.239a.5.5 0 0 1-.131-.09.5.5 0 0 1-.051-.15c0-.055.018-.108.051-.152a.5.5 0 0 1 .131-.09l2.067-.79c.173-.045.331-.135.457-.261.126-.126.216-.284.261-.457l.79-2.067a.5.5 0 0 1 .09-.132.5.5 0 0 1 .152-.051c.054 0 .107.018.15.051.044.033.076.079.09.132l.79 2.067c.045.173.135.331.261.457.126.126.284.216.457.261l2.067.79c.053.015.099.047.132.09.033.044.051.097.051.152c0 .054-.018.107-.051.15a.5.5 0 0 1-.132.09l-2.067.79c-.173.045-.331.135-.457.261a1.5 1.5 0 0 1-.457.261l-.79 2.067a.5.5 0 0 1-.09.132.5.5 0 0 1-.152.051.5.5 0 0 1-.15-.051.5.5 0 0 1-.09-.132l-.79-2.067z"/><path d="M10 1.5v2M11 2.5H9M2 8.5v1M2.5 9H1.5"/></svg>';
 $seopigeon_lock_icon_html = '<svg class="seopigeon-lock-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
 
 // Calculate field statuses
@@ -64,21 +65,20 @@ $seopigeon_desc_status = $seopigeon_desc_len >= 150 && $seopigeon_desc_len <= 18
     <!-- Header -->
     <div class="header">
         <div class="header-left">
-            <img src="<?php echo esc_url(plugin_dir_url(dirname(__FILE__)) . 'assets/logo-light.svg'); ?>" alt="Pigeon SEO" style="height: 32px;" />
+            <img src="<?php echo esc_url(plugin_dir_url(dirname(__FILE__)) . 'assets/logo-square.svg'); ?>" alt="" width="28" height="28" />
+            <span class="seopigeon-wordmark">Pigeon SEO</span>
         </div>
-    </div>
-
-    <!-- SEO Score -->
     <div class="seopigeon-seo-score" id="seopigeon-seo-score">
         <span class="seopigeon-seo-score-label">SEO Score</span>
         <div class="seopigeon-seo-score-bar-wrap">
             <div class="seopigeon-seo-score-track">
-                <div class="seopigeon-seo-score-fill <?php echo $seopigeon_seo_score >= 80 ? 'good' : ($seopigeon_seo_score >= 50 ? 'medium' : 'poor'); ?>" id="seo-score-fill" style="width: <?php echo esc_attr($seopigeon_seo_score); ?>%;"></div>
+                <div class="seopigeon-seo-score-fill <?php echo $seopigeon_seo_score >= 67 ? 'good' : ($seopigeon_seo_score >= 34 ? 'medium' : 'poor'); ?>" id="seo-score-fill" style="width: <?php echo esc_attr($seopigeon_seo_score); ?>%;"></div>
             </div>
-            <span class="seopigeon-seo-score-badge <?php echo esc_attr( $seopigeon_seo_score >= 80 ? 'good' : 'poor' ); ?>" id="seo-score-badge">
-                <?php echo esc_html($seopigeon_seo_status_text); ?> (<?php echo esc_html($seopigeon_seo_score); ?>%)
+            <span class="seopigeon-seo-score-badge <?php echo esc_attr( $seopigeon_seo_score >= 67 ? 'good' : ( $seopigeon_seo_score >= 34 ? 'medium' : 'poor' ) ); ?>" id="seo-score-badge">
+                <?php echo esc_html($seopigeon_seo_status_text); ?> &middot; <?php echo esc_html($seopigeon_seo_score); ?>
             </span>
         </div>
+    </div>
     </div>
 
     <!-- Tabs -->
@@ -148,9 +148,9 @@ $seopigeon_desc_status = $seopigeon_desc_len >= 150 && $seopigeon_desc_len <= 18
                 <!-- Focus Keyword -->
                 <div class="seopigeon-focus-keyword-field <?php echo esc_attr( !empty($seopigeon_focus_keyword) ? 'set' : '' ); ?>" id="focus-keyword-field">
                     <div class="seopigeon-focus-keyword-field-header">
-                        <span class="seopigeon-focus-keyword-label">Focus Keywords <small style="font-size: 11px; opacity: 0.7;">(green = primary)</small></span>
+                        <span class="seopigeon-focus-keyword-label">Focus keywords <small style="font-size: 11px; opacity: 0.7;">(green = primary)</small></span>
                         <div class="seopigeon-ai-btn-row">
-                            <button type="button" class="seopigeon-ai-btn" data-action="generate-keyword" data-target="seopigeon-focus-keyword"><?php echo wp_kses_post( $seopigeon_ai_icon_html ); ?> Generate with AI</button>
+                            <button type="button" class="seopigeon-ai-btn" data-action="generate-keyword" data-target="seopigeon-focus-keyword"><?php echo wp_kses( $seopigeon_ai_icon_html, seopigeon_kses_icon_tags() ); ?> Generate with AI</button>
                         </div>
                     </div>
                     <div class="seopigeon-input-wrapper">
@@ -171,12 +171,12 @@ $seopigeon_desc_status = $seopigeon_desc_len >= 150 && $seopigeon_desc_len <= 18
                 <div class="seopigeon-field">
                     <div class="seopigeon-field-header">
                         <div class="seopigeon-label-group">
-                            <label class="seopigeon-label" for="seopigeon-title">SEO Title</label>
+                            <label class="seopigeon-label" for="seopigeon-title">SEO title</label>
                             <span id="title-badge" class="seopigeon-badge <?php echo esc_attr( $seopigeon_title_len >= 50 && $seopigeon_title_len <= 70 ? 'success' : ( $seopigeon_title_len > 0 ? 'warning' : 'error' ) ); ?>">
-                                <?php echo esc_html( $seopigeon_title_len >= 50 && $seopigeon_title_len <= 70 ? '✓ Perfect' : ( $seopigeon_title_len > 0 ? '⚠ Needs Work' : '✗ Missing' ) ); ?>
+                                <?php echo esc_html( $seopigeon_title_len >= 50 && $seopigeon_title_len <= 70 ? 'Perfect' : ( $seopigeon_title_len > 0 ? 'Needs work' : 'Missing' ) ); ?>
                             </span>
                         </div>
-                        <button type="button" class="seopigeon-ai-btn" data-action="generate-title" data-target="seopigeon-title"><?php echo wp_kses_post( $seopigeon_ai_icon_html ); ?> Generate with AI</button>
+                        <button type="button" class="seopigeon-ai-btn" data-action="generate-title" data-target="seopigeon-title"><?php echo wp_kses( $seopigeon_ai_icon_html, seopigeon_kses_icon_tags() ); ?> Generate with AI</button>
                     </div>
                     <div class="seopigeon-input-wrapper">
                         <div class="seopigeon-input-group">
@@ -204,8 +204,8 @@ $seopigeon_desc_status = $seopigeon_desc_len >= 150 && $seopigeon_desc_len <= 18
                     <!-- Variable insertion chips: SEO Title -->
                     <div class="seopigeon-vars-bar" data-target="seopigeon-title-editor">
                         <span class="seopigeon-vars-label">Insert:</span>
-                        <button type="button" class="seopigeon-var-chip" data-var="{site_title}" title="<?php echo esc_attr(get_bloginfo('name')); ?>">Site Title</button>
-                        <button type="button" class="seopigeon-var-chip" data-var="{page_title}" title="<?php echo esc_attr($seopigeon_post_title); ?>">Page Title</button>
+                        <button type="button" class="seopigeon-var-chip" data-var="{site_title}" title="<?php echo esc_attr(get_bloginfo('name')); ?>">Site title</button>
+                        <button type="button" class="seopigeon-var-chip" data-var="{page_title}" title="<?php echo esc_attr($seopigeon_post_title); ?>">Page title</button>
                         <button type="button" class="seopigeon-var-chip" data-var="{sep}" title="Separator ( | )">Separator</button>
                         <button type="button" class="seopigeon-var-chip" data-var="{tagline}" title="<?php echo esc_attr(get_bloginfo('description')); ?>">Tagline</button>
                         <button type="button" class="seopigeon-var-chip" data-var="{year}" title="<?php echo esc_attr( gmdate( 'Y' ) ); ?>">Year</button>
@@ -229,12 +229,12 @@ $seopigeon_desc_status = $seopigeon_desc_len >= 150 && $seopigeon_desc_len <= 18
                 <div class="seopigeon-field">
                     <div class="seopigeon-field-header">
                         <div class="seopigeon-label-group">
-                            <label class="seopigeon-label" for="seopigeon-description">Meta Description</label>
+                            <label class="seopigeon-label" for="seopigeon-description">Meta description</label>
                             <span id="desc-badge" class="seopigeon-badge <?php echo esc_attr( $seopigeon_desc_len >= 150 && $seopigeon_desc_len <= 180 ? 'success' : ( $seopigeon_desc_len > 0 ? 'warning' : 'error' ) ); ?>">
-                                <?php echo esc_html( $seopigeon_desc_len >= 150 && $seopigeon_desc_len <= 180 ? '✓ Perfect' : ( $seopigeon_desc_len > 0 ? '⚠ Needs Work' : '✗ Missing' ) ); ?>
+                                <?php echo esc_html( $seopigeon_desc_len >= 150 && $seopigeon_desc_len <= 180 ? 'Perfect' : ( $seopigeon_desc_len > 0 ? 'Needs work' : 'Missing' ) ); ?>
                             </span>
                         </div>
-                        <button type="button" class="seopigeon-ai-btn" data-action="generate-description" data-target="seopigeon-description"><?php echo wp_kses_post( $seopigeon_ai_icon_html ); ?> Generate with AI</button>
+                        <button type="button" class="seopigeon-ai-btn" data-action="generate-description" data-target="seopigeon-description"><?php echo wp_kses( $seopigeon_ai_icon_html, seopigeon_kses_icon_tags() ); ?> Generate with AI</button>
                     </div>
                     <div class="seopigeon-input-wrapper">
                         <div class="seopigeon-input-group">
@@ -262,8 +262,8 @@ $seopigeon_desc_status = $seopigeon_desc_len >= 150 && $seopigeon_desc_len <= 18
                     <!-- Variable insertion chips: Meta Description -->
                     <div class="seopigeon-vars-bar" data-target="seopigeon-description-editor">
                         <span class="seopigeon-vars-label">Insert:</span>
-                        <button type="button" class="seopigeon-var-chip" data-var="{site_title}" title="<?php echo esc_attr(get_bloginfo('name')); ?>">Site Title</button>
-                        <button type="button" class="seopigeon-var-chip" data-var="{page_title}" title="<?php echo esc_attr($seopigeon_post_title); ?>">Page Title</button>
+                        <button type="button" class="seopigeon-var-chip" data-var="{site_title}" title="<?php echo esc_attr(get_bloginfo('name')); ?>">Site title</button>
+                        <button type="button" class="seopigeon-var-chip" data-var="{page_title}" title="<?php echo esc_attr($seopigeon_post_title); ?>">Page title</button>
                         <button type="button" class="seopigeon-var-chip" data-var="{tagline}" title="<?php echo esc_attr(get_bloginfo('description')); ?>">Tagline</button>
                         <button type="button" class="seopigeon-var-chip" data-var="{year}" title="<?php echo esc_attr( gmdate( 'Y' ) ); ?>">Year</button>
                         <button type="button" class="seopigeon-var-chip" data-var="{month}" title="<?php echo esc_attr( gmdate( 'F' ) ); ?>">Month</button>
@@ -283,56 +283,26 @@ $seopigeon_desc_status = $seopigeon_desc_len >= 150 && $seopigeon_desc_len <= 18
                     </div>
                 </div>
 
-                <!-- SERP Preview -->
-                <div class="seopigeon-serp-preview">
-                    <div class="seopigeon-serp-label">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-                        Google Search Preview
-                    </div>
-                    <div class="seopigeon-serp-box">
-                        <div class="seopigeon-serp-url"><?php echo esc_url(get_permalink($post->ID)); ?></div>
-                        <div class="seopigeon-serp-title" id="serp-preview-title" data-fallback="<?php echo esc_attr($seopigeon_post_title); ?>"><?php echo esc_html($seopigeon_seo_title ?: $seopigeon_post_title); ?></div>
-                        <div class="seopigeon-serp-desc" id="serp-preview-desc" data-fallback="<?php echo esc_attr(wp_trim_words(get_the_excerpt($post->ID), 25, '...')); ?>"><?php echo esc_html($seopigeon_seo_desc ?: wp_trim_words(get_the_excerpt($post->ID), 25, '...')); ?></div>
-                    </div>
-                </div>
-
                 <!-- Content Analysis -->
                 <div class="seopigeon-analysis">
                     <div class="seopigeon-analysis-header">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                            <polyline points="14 2 14 8 20 8"/>
-                            <line x1="16" y1="13" x2="8" y2="13"/>
-                            <line x1="16" y1="17" x2="8" y2="17"/>
-                            <polyline points="10 9 9 9 8 9"/>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 20V10M12 20V4M6 20v-6"/>
                         </svg>
                         CONTENT ANALYSIS
                     </div>
-                    <div class="seopigeon-analysis-grid">
-                        <div class="seopigeon-analysis-card">
-                            <div class="seopigeon-analysis-label">Word Count</div>
-                            <div class="seopigeon-analysis-value"><?php echo esc_html( number_format($seopigeon_word_count) ); ?></div>
-                        </div>
-                        <div class="seopigeon-analysis-card">
-                            <div class="seopigeon-analysis-label">Reading Time</div>
-                            <div class="seopigeon-analysis-value"><?php echo intval( $seopigeon_reading_time ); ?>m</div>
-                        </div>
-                        <div class="seopigeon-analysis-card">
-                            <div class="seopigeon-analysis-label">Keyword Density</div>
-                            <div class="seopigeon-analysis-value">
-                                <?php 
-                                if (!empty($seopigeon_focus_keyword) && $seopigeon_word_count > 0) {
-                                    echo '0.5%'; // Simplified
-                                } else {
-                                    echo '—';
-                                }
-                                ?>
+                    <div class="seopigeon-analysis-list" id="seopigeon-analysis-list">
+                        <?php foreach ($seopigeon_content_rules as $seopigeon_rule) : ?>
+                            <div class="seopigeon-analysis-row" data-rule="<?php echo esc_attr($seopigeon_rule['label']); ?>">
+                                <span class="seopigeon-analysis-state <?php echo esc_attr($seopigeon_rule['state']); ?>">
+                                    <?php echo esc_html('good' === $seopigeon_rule['state'] ? '✓' : ('warn' === $seopigeon_rule['state'] ? '!' : '✕')); ?>
+                                </span>
+                                <div>
+                                    <div class="seopigeon-analysis-rule"><?php echo esc_html($seopigeon_rule['label']); ?></div>
+                                    <div class="seopigeon-analysis-result"><?php echo esc_html($seopigeon_rule['result']); ?></div>
+                                </div>
                             </div>
-                        </div>
-                        <div class="seopigeon-analysis-card">
-                            <div class="seopigeon-analysis-label">Paragraphs</div>
-                            <div class="seopigeon-analysis-value"><?php echo intval( max( 1, $seopigeon_paragraphs ) ); ?></div>
-                        </div>
+                        <?php endforeach; ?>
                     </div>
                 </div>
             </div>
@@ -357,7 +327,7 @@ $seopigeon_desc_status = $seopigeon_desc_len >= 150 && $seopigeon_desc_len <= 18
                                 <label class="seopigeon-label" for="seopigeon-og-title">Title</label>
                                 <span class="seopigeon-helper">Uses General tab if empty</span>
                             </div>
-                            <button type="button" class="seopigeon-ai-btn" data-action="generate-og-title" data-target="seopigeon-og-title"><?php echo wp_kses_post( $seopigeon_ai_icon_html ); ?> Generate with AI</button>
+                            <button type="button" class="seopigeon-ai-btn" data-action="generate-og-title" data-target="seopigeon-og-title"><?php echo wp_kses( $seopigeon_ai_icon_html, seopigeon_kses_icon_tags() ); ?> Generate with AI</button>
                         </div>
                         <div class="seopigeon-input-wrapper">
                             <input type="text" 
@@ -376,7 +346,7 @@ $seopigeon_desc_status = $seopigeon_desc_len >= 150 && $seopigeon_desc_len <= 18
                                 <label class="seopigeon-label" for="seopigeon-og-description">Description</label>
                                 <span class="seopigeon-helper">Uses General tab if empty</span>
                             </div>
-                            <button type="button" class="seopigeon-ai-btn" data-action="generate-og-desc" data-target="seopigeon-og-description"><?php echo wp_kses_post( $seopigeon_ai_icon_html ); ?> Generate with AI</button>
+                            <button type="button" class="seopigeon-ai-btn" data-action="generate-og-desc" data-target="seopigeon-og-description"><?php echo wp_kses( $seopigeon_ai_icon_html, seopigeon_kses_icon_tags() ); ?> Generate with AI</button>
                         </div>
                         <div class="seopigeon-input-wrapper">
                             <textarea name="seopigeon_og_description" 
@@ -447,7 +417,7 @@ $seopigeon_desc_status = $seopigeon_desc_len >= 150 && $seopigeon_desc_len <= 18
                                 <label class="seopigeon-label" for="seopigeon-twitter-title">Title</label>
                                 <span class="seopigeon-helper">Uses General tab if empty</span>
                             </div>
-                            <button type="button" class="seopigeon-ai-btn" data-action="generate-twitter-title" data-target="seopigeon-twitter-title"><?php echo wp_kses_post( $seopigeon_ai_icon_html ); ?> Generate with AI</button>
+                            <button type="button" class="seopigeon-ai-btn" data-action="generate-twitter-title" data-target="seopigeon-twitter-title"><?php echo wp_kses( $seopigeon_ai_icon_html, seopigeon_kses_icon_tags() ); ?> Generate with AI</button>
                         </div>
                         <div class="seopigeon-input-wrapper">
                             <input type="text" 
@@ -466,7 +436,7 @@ $seopigeon_desc_status = $seopigeon_desc_len >= 150 && $seopigeon_desc_len <= 18
                                 <label class="seopigeon-label" for="seopigeon-twitter-description">Description</label>
                                 <span class="seopigeon-helper">Uses General tab if empty</span>
                             </div>
-                            <button type="button" class="seopigeon-ai-btn" data-action="generate-twitter-desc" data-target="seopigeon-twitter-description"><?php echo wp_kses_post( $seopigeon_ai_icon_html ); ?> Generate with AI</button>
+                            <button type="button" class="seopigeon-ai-btn" data-action="generate-twitter-desc" data-target="seopigeon-twitter-description"><?php echo wp_kses( $seopigeon_ai_icon_html, seopigeon_kses_icon_tags() ); ?> Generate with AI</button>
                         </div>
                         <div class="seopigeon-input-wrapper">
                             <textarea name="seopigeon_twitter_description" 

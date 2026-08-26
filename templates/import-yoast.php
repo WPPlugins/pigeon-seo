@@ -447,7 +447,7 @@ foreach ($seopigeon_post_types as $seopigeon_pt) {
 }
 ?>
 <div class="wrap">
-    <h1><span class="dashicons dashicons-migrate"></span> Import from Yoast SEO</h1>
+    <h1>Import from Yoast SEO</h1>
     
     <div style="max-width: 800px; margin-top: 20px;">
         <div class="postbox">
@@ -489,7 +489,6 @@ foreach ($seopigeon_post_types as $seopigeon_pt) {
                     
                     <p class="submit">
                         <button type="submit" name="seopigeon_import_yoast_meta" class="button button-primary">
-                            <span class="dashicons dashicons-migrate" style="vertical-align: middle;"></span>
                             Start Import
                         </button>
                     </p>
@@ -511,7 +510,6 @@ foreach ($seopigeon_post_types as $seopigeon_pt) {
 
         <div class="postbox" style="margin-top: 20px;">
             <h2 style="padding: 15px 20px; margin: 0; border-bottom: 1px solid #c3c4c7;">
-                <span class="dashicons dashicons-category" style="vertical-align: middle;"></span>
                 Import Taxonomy Meta (Categories, Tags, etc.)
             </h2>
             <div class="inside" style="padding: 20px;">
@@ -550,7 +548,6 @@ foreach ($seopigeon_post_types as $seopigeon_pt) {
 
                     <p class="submit">
                         <button type="submit" name="seopigeon_import_yoast_taxonomy" class="button button-primary">
-                            <span class="dashicons dashicons-category" style="vertical-align: middle;"></span>
                             Import Taxonomy Meta
                         </button>
                     </p>

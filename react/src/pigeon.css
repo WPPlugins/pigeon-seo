@@ -1,0 +1,524 @@
+/*
+ * Pigeon SEO — branded admin shell.
+ *
+ * Design tokens and shell/primitive classes for the plugin admin. Scoped under
+ * #seopigeon-root so nothing leaks into the rest of wp-admin.
+ *
+ * Kept in step with the same file in Pigeon SEO Premium: Free and Premium are
+ * the same product at different tiers, and until now they did not look like it
+ * — Free was a dark navy sidebar with blue accents, Premium white with the
+ * brand orange. Upgrading appeared to install a different plugin.
+ *
+ * One deliberate difference: Premium pulls Plus Jakarta Sans and JetBrains Mono
+ * from Google. Free is distributed on wordpress.org, where a remote font is a
+ * third-party request that has to be declared and that users have not asked
+ * for, so the stacks below fall back to the system UI font instead.
+ */
+
+#seopigeon-root,
+#seopigeon-meta-root {
+    /* Brand */
+    --pg-brand: #EB6A00;
+    --pg-brand-dark: #b04f00;
+    --pg-brand-darker: #7a3800;
+    --pg-brand-deep: #96551f;
+    --pg-brand-soft: #FFF3E9;
+    --pg-brand-border: #f6d3b3;
+
+    /* Text */
+    --pg-ink: #14181f;
+    --pg-secondary: #3d4756;
+    --pg-muted: #667085;
+    --pg-light: #8a93a2;
+    --pg-disabled: #a6adb9;
+
+    /* Surfaces */
+    --pg-surface: #fff;
+    --pg-app: #f6f7f9;
+    --pg-subtle: #fbfbfc;
+    --pg-rail: #eef0f3;
+    --pg-rail-2: #f0f1f4;
+    --pg-rail-3: #f2f3f6;
+
+    /* Borders */
+    --pg-border: #e6e8ec;
+    --pg-border-input: #d8dbe1;
+
+    /* Status */
+    --pg-green-bg: #dcfce7;
+    --pg-green: #15803d;
+    --pg-green-mid: #22c55e;
+    --pg-amber-bg: #fef3c7;
+    --pg-amber: #92400e;
+    --pg-amber-mid: #f59e0b;
+    --pg-red-bg: #fee2e2;
+    --pg-red: #b91c1c;
+    --pg-red-mid: #ef4444;
+    --pg-grey-bg: #f1f5f9;
+    --pg-grey: #475569;
+    --pg-grey-mid: #94a3b8;
+    --pg-blue-bg: #DBEAFE;
+    --pg-blue: #2563EB;
+    --pg-violet-bg: #EDE9FE;
+    --pg-violet: #7C3AED;
+
+    /* Radii */
+    --pg-r-chip: 6px;
+    --pg-r-btn: 9px;
+    --pg-r-input: 10px;
+    --pg-r-card: 14px;
+    --pg-r-modal: 18px;
+
+    /* Shadows */
+    --pg-shadow-card: 0 1px 2px rgba(16, 24, 40, .04);
+    --pg-shadow-tab: 0 1px 3px rgba(16, 24, 40, .10);
+    --pg-shadow-menu: 0 10px 26px rgba(16, 24, 40, .14);
+    --pg-shadow-modal: 0 24px 60px rgba(16, 24, 40, .24);
+
+    --pg-font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --pg-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    font-family: var(--pg-font);
+    color: var(--pg-ink);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* The app screens sit on the grey; the metabox is a white card inside a white
+   postbox, so painting the app background behind it just framed it in grey. */
+#seopigeon-root {
+    background: var(--pg-app);
+}
+
+#seopigeon-meta-root {
+    background: transparent;
+    padding-top: 0;
+}
+
+/* wp-admin gives .inside an 11px top margin and 12px side padding, which
+   stacked into a wide grey frame around our own card. The card carries its
+   own border and padding, so the postbox should add nothing. */
+#seopigeon_meta_box .inside {
+    margin: 0;
+    padding: 0;
+}
+
+#seopigeon-root *,
+#seopigeon-meta-root * { box-sizing: border-box; }
+
+/* ---------------------------------------------------------------- shell -- */
+
+.pg-shell {
+    display: flex;
+    align-items: stretch;
+    min-height: calc(100vh - 32px);
+    /* .wrap sits at margin: 10px 20px 0 2px — cancel exactly that, no more, or
+       the layout ends up wider than the viewport and the whole admin scrolls
+       sideways. The 20px gutter from #wpcontent is removed in pigeon-admin.css. */
+    margin: -10px -20px 0 -2px;
+    max-width: none;
+}
+
+.pg-sidebar {
+    width: 216px;
+    min-width: 216px;
+    background: var(--pg-surface);
+    border-right: 1px solid var(--pg-border);
+    padding: 16px 12px 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.pg-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.pg-brand img,
+.pg-brand .pg-brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    flex-shrink: 0;
+}
+
+.pg-brand-name {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--pg-ink);
+}
+
+.pg-brand-sub {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--pg-light);
+}
+
+.pg-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+/*
+ * An expandable group (Post Types, Categories & tags). Its rows had no gap at
+ * all, so the parent and its children ran together into one block while the
+ * flat items above and below had air around them. The rows now breathe like
+ * everything else, and the group as a whole stands a little off its neighbours
+ * so an open one reads as belonging together.
+ */
+.pg-nav > .pg-stack {
+    gap: 4px;
+    margin: 4px 0;
+}
+
+.pg-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 12px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    text-decoration: none;
+    color: var(--pg-muted);
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+}
+
+.pg-nav-item:hover { background: var(--pg-rail-3); color: var(--pg-secondary); }
+.pg-nav-item:focus { outline: none; box-shadow: 0 0 0 3px rgba(235, 106, 0, .16); }
+
+.pg-nav-item.is-active,
+.pg-nav-item.is-active:hover {
+    background: var(--pg-brand-soft);
+    color: var(--pg-brand-dark);
+}
+
+.pg-nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+.pg-nav-item .pg-nav-label { flex: 1; }
+
+.pg-nav-chevron {
+    width: 10px;
+    height: 10px;
+    opacity: .7;
+    transition: transform .15s ease;
+}
+.pg-nav-chevron.is-open { transform: rotate(90deg); }
+
+.pg-nav-child {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 12px 6px 37px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--pg-muted);
+}
+.pg-nav-child:hover { background: var(--pg-rail-3); color: var(--pg-secondary); }
+.pg-nav-child.is-active { background: var(--pg-brand-soft); color: var(--pg-brand-dark); }
+.pg-nav-child .pg-count { font-family: var(--pg-mono); font-size: 11px; color: var(--pg-disabled); }
+
+.pg-nav-note {
+    padding: 6px 12px 6px 37px;
+    font-size: 12px;
+    color: var(--pg-disabled);
+}
+
+.pg-token-card {
+    margin-top: auto;
+    border: 1px solid var(--pg-border);
+    background: var(--pg-subtle);
+    border-radius: 12px;
+    padding: 13px;
+}
+
+.pg-token-card .pg-token-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    color: var(--pg-light);
+}
+
+.pg-token-card .pg-token-balance {
+    font-family: var(--pg-mono);
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--pg-ink);
+    margin: 4px 0 10px;
+}
+
+.pg-content {
+    flex: 1;
+    min-width: 0;
+    background: var(--pg-app);
+    padding: 22px 24px 40px;
+}
+
+/* Screens reached from the WordPress menu render without the Pigeon sidebar. */
+.pg-standalone { background: var(--pg-app); margin: -10px -20px 0 -2px; min-height: calc(100vh - 32px); }
+
+.pg-brandbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--pg-surface);
+    border-bottom: 1px solid var(--pg-border);
+    padding: 10px 24px;
+}
+.pg-brandbar img { width: 22px; height: 22px; border-radius: 6px; }
+.pg-brandbar .pg-brand-name { font-size: 13px; }
+
+/* ------------------------------------------------------------ typography -- */
+
+.pg-title { font-size: 23px; font-weight: 800; letter-spacing: -.02em; margin: 0; color: var(--pg-ink); }
+.pg-subtitle { font-size: 13px; font-weight: 500; color: var(--pg-light); margin: 4px 0 0; }
+.pg-card-title { font-size: 12.5px; font-weight: 800; color: var(--pg-ink); margin: 0; }
+.pg-section-label { font-size: 12px; font-weight: 700; color: var(--pg-secondary); }
+.pg-micro { font-size: 11px; font-weight: 800; letter-spacing: .04em; color: var(--pg-light); text-transform: uppercase; }
+.pg-mono { font-family: var(--pg-mono); font-weight: 500; }
+
+.pg-page-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+/* --------------------------------------------------------------- pieces -- */
+
+.pg-card {
+    background: var(--pg-surface);
+    border: 1px solid var(--pg-border);
+    border-radius: var(--pg-r-card);
+    box-shadow: var(--pg-shadow-card);
+}
+
+.pg-card-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px;
+    background: var(--pg-subtle);
+    border-bottom: 1px solid var(--pg-border);
+    border-radius: var(--pg-r-card) var(--pg-r-card) 0 0;
+}
+
+.pg-card-body { padding: 18px; }
+
+.pg-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 14px;
+    border-radius: var(--pg-r-btn);
+    border: 1px solid var(--pg-border-input);
+    background: var(--pg-surface);
+    color: var(--pg-secondary);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+.pg-btn:hover { background: var(--pg-rail-3); color: var(--pg-ink); }
+.pg-btn:focus { outline: none; border-color: var(--pg-brand); box-shadow: 0 0 0 3px rgba(235, 106, 0, .16); }
+.pg-btn[disabled] { opacity: .55; cursor: not-allowed; }
+
+.pg-btn-primary { background: var(--pg-brand); border-color: var(--pg-brand); color: #fff; }
+.pg-btn-primary:hover { background: var(--pg-brand-dark); border-color: var(--pg-brand-dark); color: #fff; }
+
+.pg-btn-dark { background: var(--pg-ink); border-color: var(--pg-ink); color: #fff; }
+.pg-btn-dark:hover { background: #000; border-color: #000; color: #fff; }
+
+.pg-btn-lock {
+    border: 1px solid var(--pg-brand-border);
+    background: var(--pg-brand-soft);
+    color: var(--pg-brand-dark);
+}
+.pg-btn-lock:hover { background: #ffe9d6; color: var(--pg-brand-dark); }
+
+.pg-btn-sm { padding: 6px 10px; font-size: 11.5px; }
+
+.pg-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+}
+.pg-pill-green { background: var(--pg-green-bg); color: var(--pg-green); }
+.pg-pill-amber { background: var(--pg-amber-bg); color: var(--pg-amber); }
+.pg-pill-red { background: var(--pg-red-bg); color: var(--pg-red); }
+.pg-pill-grey { background: var(--pg-grey-bg); color: var(--pg-grey); }
+.pg-pill-brand { background: var(--pg-brand-soft); color: var(--pg-brand-dark); }
+
+.pg-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: var(--pg-r-chip);
+    background: var(--pg-rail);
+    font-family: var(--pg-mono);
+    font-size: 11px;
+    color: var(--pg-secondary);
+}
+
+.pg-input,
+.pg-select,
+.pg-textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--pg-border-input);
+    border-radius: var(--pg-r-input);
+    background: var(--pg-surface);
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--pg-ink);
+}
+.pg-input:focus,
+.pg-select:focus,
+.pg-textarea:focus {
+    outline: none;
+    border-color: var(--pg-brand);
+    box-shadow: 0 0 0 3px rgba(235, 106, 0, .16);
+}
+.pg-input-mono { font-family: var(--pg-mono); }
+
+/* Switch — explicit on/off classes, never a colour interpolated into a style
+   string (that was the cause of toggles that looked frozen). */
+.pg-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    width: 38px;
+    height: 22px;
+    border-radius: 999px;
+    border: none;
+    padding: 0;
+    background: #d8dbe1;
+    cursor: pointer;
+    transition: background .15s ease;
+    flex-shrink: 0;
+}
+.pg-switch .pg-switch-knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .2);
+    transition: transform .15s ease;
+}
+.pg-switch.is-on { background: var(--pg-brand); }
+.pg-switch.is-on .pg-switch-knob { transform: translateX(16px); }
+.pg-switch:focus { outline: none; box-shadow: 0 0 0 3px rgba(235, 106, 0, .16); }
+.pg-switch[disabled] { opacity: .5; cursor: not-allowed; }
+
+.pg-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+.pg-lock { width: 10px; height: 12px; flex-shrink: 0; }
+
+/* ---------------------------------------------------------------- modal -- */
+
+.pg-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100001;
+    background: rgba(16, 24, 40, .45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.pg-modal {
+    width: 100%;
+    max-width: 620px;
+    max-height: calc(100vh - 48px);
+    overflow: auto;
+    background: var(--pg-surface);
+    border-radius: var(--pg-r-modal);
+    box-shadow: var(--pg-shadow-modal);
+    font-family: var(--pg-font);
+    color: var(--pg-ink);
+}
+
+.pg-modal-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--pg-border);
+}
+
+.pg-modal-close {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--pg-border);
+    border-radius: 8px;
+    background: var(--pg-surface);
+    color: var(--pg-muted);
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+}
+.pg-modal-close:hover { background: var(--pg-rail-3); color: var(--pg-ink); }
+
+.pg-package {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    text-align: left;
+    padding: 14px 16px;
+    border: 1px solid var(--pg-border);
+    border-radius: 12px;
+    background: var(--pg-surface);
+    font-family: inherit;
+    cursor: pointer;
+}
+.pg-package:hover { border-color: var(--pg-brand-border); }
+.pg-package.is-selected { border-color: var(--pg-brand); background: var(--pg-brand-soft); }
+
+/* Utility bits used by the screens. */
+.pg-grid-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.pg-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pg-stack { display: flex; flex-direction: column; }
+.pg-row { display: flex; align-items: center; }
+
+/* Form controls do not inherit a font family, so the panel's inputs, textareas,
+   selects and buttons fall back to the browser default unless told otherwise. */
+#seopigeon-meta-root input,
+#seopigeon-meta-root textarea,
+#seopigeon-meta-root select,
+#seopigeon-meta-root button {
+    font-family: var(--pg-font);
+}
+
+#seopigeon-meta-root .pg-mono,
+#seopigeon-meta-root code {
+    font-family: var(--pg-mono);
+}

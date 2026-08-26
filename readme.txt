@@ -4,7 +4,7 @@ Tags: seo, meta tags, sitemap, schema, indexnow
 Requires at least: 5.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.4.2
+Stable tag: 1.5.11
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -95,6 +95,92 @@ Redirects is a Premium feature available in Pigeon SEO Premium. The free version
 4. Global SEO defaults: title template, description length and AI options
 
 == Changelog ==
+
+= 1.5.11 =
+* The icons are out of the Import from Yoast markup, not merely hidden — headings and both buttons.
+
+= 1.5.10 =
+* The icons in panel and page headings are gone. They repeated what the heading said and were the last thing on those screens still drawn in WordPress's own style.
+
+= 1.5.9 =
+* The first row of the Settings card has room above it; it was sitting on the card's top edge.
+
+= 1.5.8 =
+* Fix: buttons on the plugin's own pages stood 45px tall, because WordPress gives them a line-height of more than twice the font size. They are the size the rest of the plugin uses now.
+* The dashicon in those page headings is gone; it said nothing the heading did not.
+
+= 1.5.7 =
+* Fix: the plugin's own pages were 40px wider than the space they sit in, so they were clipped on the right. Nothing showed it because the overflow was hidden.
+
+= 1.5.6 =
+* Fix: the icon inside buttons like Start Import sat low and hard against the label.
+* Settings no longer carries the Import from Yoast card.
+
+= 1.5.5 =
+* There is one Settings screen now, the one the menu points at. A second copy lived inside the app with different options, and the two wrote the same stored setting in different ways.
+* Fix: saving from that second screen replaced the whole settings record, so it wiped the sitemap setting the main screen had written. Saving now merges.
+* The controls it offered for a default title template and description length are gone. Neither was ever saved, and nothing in the plugin read them.
+* Import from Yoast is linked from Settings.
+
+= 1.5.4 =
+* Fix: the plugin screens ran over the WordPress footer, so "Thank you for creating with WordPress" appeared through the bottom of the page.
+
+= 1.5.3 =
+* Every plugin screen outside the main app now shows the same brand bar. Redirects was drawing its own, which was nearly but not quite the one Settings and Import from Yoast have.
+* The Redirects page lists AI generation among what Premium adds.
+
+= 1.5.2 =
+* Settings and Import from Yoast open with the same brand bar the rest of the plugin has, and keep the page gutter WordPress gives every other admin screen. They were sitting flush against the admin menu.
+* The PRO badge keeps its colour when Redirects is the page you are on.
+
+= 1.5.1 =
+* Redirects carries a PRO badge in the WordPress menu, so it says what it is before you open it.
+* The Settings screen is laid out like the rest of the plugin: the two options sit in a card as a list with separators, rather than as two loose columns of stock WordPress form markup.
+
+= 1.5.0 =
+* Redirects no longer repeats the plugin's sidebar. It is opened from the WordPress menu, so the menu is the navigation; the page now shows a slim brand bar instead, as the equivalent screens in Premium do.
+* Import from Yoast has left the menu. It is something you do once, on the day you switch, so it now lives on the Settings screen — the page itself is unchanged and still answers at its own address.
+
+= 1.4.9 =
+* AI Features now says what Premium's AI writes. The screen called "AI Features" covered only llms.txt, so the buttons in the post editor were the only hint that generation exists at all.
+* Redirects opens inside the plugin, with the sidebar, instead of a bare WordPress panel — the one page advertising Premium was the one page that did not look like the product.
+* Fix: the admin app loaded whichever compiled bundle sorted last in its folder rather than the newest one. On an install with a leftover file from an earlier version, that meant serving the older app.
+
+= 1.4.8 =
+* The Generate with AI buttons carry a padlock, so they say what they are before you press one.
+* Pressing one now opens a dialog listing what Premium's AI writes for you, instead of a sentence that appeared beside the button and vanished after eight seconds. Close it with the button, the backdrop or Escape.
+* The buttons are no longer dimmed to 72%. They were the right colour underneath and looked disabled, when in fact they do something.
+
+= 1.4.7 =
+* Content Analysis is now a checklist, as it is in Premium: eight rules about the post — is the focus keyword in the title, in the opening paragraph, used in the body, how long the description is, internal and outbound links, image alt text, and word count — each with what to do about it.
+* Fix: the old Content Analysis reported a keyword density of exactly "0.5%" for every post that had a focus keyword. It was a placeholder that was never replaced. The reading-time and paragraph counters went with it; neither said anything the word count did not.
+* The tab strip, score badge and preview card in the editor panel now match Premium to the pixel.
+
+= 1.4.6 =
+* Every admin screen now uses the same components as Premium — page headings, cards, buttons, form controls, switches and toasts. Sitemap, Post Types, Categories &amp; tags, Robots.txt, Site Representation, AI Features and Settings were each drawn by hand before, in blue.
+* Redirects has moved to the WordPress menu, where Premium keeps it, instead of sitting in the plugin's own sidebar.
+* Import from Yoast and Redirects are styled like the rest of the plugin. They rendered as plain wp-admin pages before, because the branding stylesheet only existed in Premium.
+* The app no longer sits 20px in from the WordPress menu, and its fonts load. Both were being enqueued from a file that runs too late in the page to reach it.
+* The editor panel showed the Google preview twice; the second copy is gone. The surviving one uses today's search-result colours instead of the old blue-and-green.
+* Fix: an SEO score between 34 and 66 read "Fair" on a red badge — the wording had three bands and the colour only two.
+* Fix: the character bar under a too-short title was green, as though the length were fine.
+* Fix: the meta description box rendered a single line tall.
+* The bundle no longer ships Tailwind's utility classes into wp-admin, where WordPress uses the same names for its own elements.
+
+= 1.4.5 =
+* Fix: the sparkle never appeared on the Generate with AI buttons. The markup was right, but the escaper the template used removes SVG, so the icon was stripped on the way out and the button rendered as text with a gap where it should have been.
+* The variable chips and the character counter under each field now match Premium too — the previous release styled class names this panel does not use, so those two carried on looking like the old design.
+
+= 1.4.4 =
+* The SEO panel on the post editor now matches the one in Premium: the same typefaces, the same bordered card, the same tabs, flat field rows instead of tinted boxes, and the score shown as "Good &middot; 67" on the header line rather than a sentence below it.
+* The two typefaces ship with the plugin instead of being fetched from a font service. Latin and latin-ext, one variable file each, 96 KB in total.
+* Fix: the panel was set in the system font. A later rule in its stylesheet was overriding the one that asked for the plugin's own face.
+* Fix: the sparkle on the Generate with AI buttons was an image, so it kept its own colour instead of the button's and looked washed out. It is drawn inline now.
+
+= 1.4.3 =
+* The admin screens and the meta box now look like Pigeon SEO Premium rather than a different plugin: the same white shell, the same orange, one set of icons. Upgrading no longer changes the furniture.
+* Fix: in the meta box, the note explaining that AI generation is a Premium feature was printed beside the button and ran underneath it, hiding its first words. It sits on its own line now.
+* The fonts are the system UI stack; nothing is fetched from a font service.
 
 = 1.4.2 =
 * Fix: the settings screen still offered a Pigeon SEO Website Key field, which nothing in this plugin reads. Saving a key called a licence function that was removed with the AI code, so the screen fataled. The field and its save path are gone; a key already stored is left untouched.

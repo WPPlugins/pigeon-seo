@@ -7,6 +7,7 @@ if (!defined('ABSPATH')) exit;
 // Enqueue WordPress media library for logo upload
 wp_enqueue_media();
 
+
 // Add React styles and scripts
 add_action('admin_enqueue_scripts', function() {
     $build_url = SEOPIGEON_PLUGIN_URL . 'react/build/assets/';
@@ -26,9 +27,6 @@ add_action('admin_enqueue_scripts', function() {
         }
     }
 
-    // Container styles
-    wp_add_inline_style('wp-admin', '#seopigeon-root { min-height: calc(100vh - 32px); background: #f0f0f1; } .wrap > h1 { display: none; }');
-
     // React CSS (dynamic build filename)
     if ($css_file) {
         wp_enqueue_style(
@@ -45,6 +43,7 @@ add_action('admin_enqueue_scripts', function() {
         'nonce'     => wp_create_nonce('wp_rest'),
         'ajaxUrl'   => admin_url('admin-ajax.php'),
         'userId'    => (int) get_current_user_id(),
+        'pluginUrl' => SEOPIGEON_PLUGIN_URL,
     ];
 
     // React JS (dynamic build filename — type=module, no WP handle dependency)

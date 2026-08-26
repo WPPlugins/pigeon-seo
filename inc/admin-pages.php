@@ -7,10 +7,134 @@
 if (!defined('ABSPATH')) exit;
 
 // Main Menu
+/*
+ * The React screens draw their own sidebar, which sits hard against the admin
+ * menu. This class is what lets the stylesheet drop wp-admin's 20px gutter on
+ * those screens only, leaving the PHP ones (Import from Yoast, Settings) with
+ * the gutter they expect.
+ */
+/*
+ * The PHP-rendered screens (Import from Yoast, Redirects) are ordinary wp-admin
+ * pages; this dresses them like the app. The React screens carry their own
+ * stylesheet and only need the class, which the shell CSS keys its gutter rule
+ * to.
+ */
+add_action('admin_enqueue_scripts', function () {
+    $page = isset($_GET['page']) ? sanitize_text_field(wp_unslash($_GET['page'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
+    if ('' === $page || 0 !== strpos($page, 'seopigeon')) {
+        return;
+    }
+
+    wp_enqueue_style(
+        'seopigeon-fonts',
+        SEOPIGEON_PLUGIN_URL . 'assets/css/fonts.css',
+        [],
+        SEOPIGEON_VERSION
+    );
+
+    wp_enqueue_style(
+        'seopigeon-admin-branding',
+        SEOPIGEON_PLUGIN_URL . 'assets/pigeon-admin.css',
+        ['seopigeon-fonts'],
+        SEOPIGEON_VERSION
+    );
+});
+
+add_filter('admin_body_class', function ($classes) {
+    $page = isset($_GET['page']) ? sanitize_text_field(wp_unslash($_GET['page'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
+    if ('' !== $page && 0 === strpos($page, 'seopigeon')) {
+        $classes .= ' seopigeon-admin';
+        $classes .= in_array($page, ['seopigeon-free', 'seopigeon-redirects'], true) ? ' seopigeon-app' : '';
+    }
+
+    return $classes;
+});
+
+
+/*
+ * The PRO badge on the Redirects menu item.
+ *
+ * Printed on every admin screen rather than only ours, because the admin menu
+ * is on every admin screen — the plugin's own stylesheet loads on its pages
+ * alone and would leave the badge unstyled everywhere else.
+ */
+add_action('admin_head', function () {
+    ?>
+    <style>
+        #adminmenu .seopigeon-pro-badge {
+            display: inline-block;
+            margin-left: 6px;
+            padding: 1px 6px;
+            border-radius: 999px;
+            background: #EB6A00;
+            color: #fff;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: .04em;
+            line-height: 16px;
+            vertical-align: middle;
+        }
+    </style>
+    <?php
+});
+
+/*
+ * A slim brand bar above the PHP-rendered screens (Settings, Import from
+ * Yoast), so they open the way the app screens do. The app draws its own, which
+ * is why this skips those pages rather than printing a second one.
+ */
+add_action('in_admin_header', function () {
+    $page = isset($_GET['page']) ? sanitize_text_field(wp_unslash($_GET['page'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
+    if ('' === $page || 0 !== strpos($page, 'seopigeon')) {
+        return;
+    }
+
+    // Only the full app screen draws its own; everything else takes this one,
+    // so a plugin page looks the same whichever menu entry opened it.
+    if ('seopigeon-free' === $page) {
+        return;
+    }
+    ?>
+    <div class="pigeon-brandbar">
+        <img src="<?php echo esc_url(SEOPIGEON_PLUGIN_URL . 'assets/logo-square.svg'); ?>" alt="">
+        <strong><?php esc_html_e('Pigeon SEO', 'pigeon-seo'); ?></strong>
+        <span><?php esc_html_e('Free', 'pigeon-seo'); ?></span>
+    </div>
+    <?php
+});
+
 add_action('admin_menu', function() {
     add_menu_page('Pigeon SEO', 'Pigeon SEO', 'manage_options', 'seopigeon-free', 'seopigeon_render_react', 'dashicons-chart-line', 100);
     add_submenu_page('seopigeon-free', 'Dashboard', 'Dashboard', 'manage_options', 'seopigeon-free', 'seopigeon_render_react');
-    add_submenu_page('seopigeon-free', 'Import from Yoast', 'Import from Yoast', 'manage_options', 'seopigeon-import-yoast', 'seopigeon_render_import_yoast');
+    /*
+     * Redirects sits in the WordPress menu, where Premium puts it, rather than
+     * in the plugin's own sidebar. Free cannot do redirects, so the screen
+     * explains what Premium adds — but it belongs in the same place either way,
+     * so upgrading does not move the furniture.
+     */
+    /*
+     * The badge is part of the menu title, which is the only place WordPress
+     * lets us put markup in this list. Kept out of the page title (first
+     * argument) so the browser tab and the heading stay plain words.
+     */
+    add_submenu_page(
+        'seopigeon-free',
+        'Redirects',
+        'Redirects <span class="seopigeon-pro-badge">PRO</span>',
+        'manage_options',
+        'seopigeon-redirects',
+        'seopigeon_render_redirects_upsell'
+    );
+    /*
+     * Registered without a parent: the screen still answers at
+     * ?page=seopigeon-import-yoast, and is linked from Settings, but it does not
+     * take a permanent slot in the menu. Importing from Yoast is something you
+     * do once, on the day you switch.
+     */
+    add_submenu_page(null, 'Import from Yoast', 'Import from Yoast', 'manage_options', 'seopigeon-import-yoast', 'seopigeon_render_import_yoast');
 });
 
 function seopigeon_render_audit() {
@@ -57,4 +181,19 @@ function seopigeon_render_robots_txt() {
     include SEOPIGEON_PLUGIN_DIR . 'templates/robots-txt.php';
 }
 
-
+/**
+ * Redirects — Premium's screen, opened at its own route in the app.
+ *
+ * Rendering a standalone wp-admin panel here meant the one page advertising
+ * Premium was the one page without the plugin's sidebar. Premium maps this
+ * same menu entry onto its React route; so does this.
+ */
+function seopigeon_render_redirects_upsell() {
+    ?>
+    <script>
+        // HashRouter reads this on mount, so the page opens where the menu says.
+        window.location.hash = '/redirects';
+    </script>
+    <?php
+    seopigeon_render_react();
+}

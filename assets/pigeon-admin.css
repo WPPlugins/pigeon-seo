@@ -1,0 +1,400 @@
+/*
+ * Pigeon SEO — branding for the PHP-rendered admin screens (Import from Yoast,
+ * Redirects). The React app carries its own stylesheet; this one re-skins stock
+ * wp-admin markup on our pages only.
+ *
+ * Kept in step with the same file in Premium. Free had no equivalent at all, so
+ * those two screens rendered as raw wp-admin next to an app that had been
+ * carefully branded.
+ */
+
+body.seopigeon-admin {
+    --pg-brand: #EB6A00;
+    --pg-brand-dark: #b04f00;
+    --pg-brand-soft: #FFF3E9;
+    --pg-brand-border: #f6d3b3;
+    --pg-ink: #14181f;
+    --pg-secondary: #3d4756;
+    --pg-muted: #667085;
+    --pg-light: #8a93a2;
+    --pg-surface: #fff;
+    --pg-app: #f6f7f9;
+    --pg-subtle: #fbfbfc;
+    --pg-border: #e6e8ec;
+    --pg-border-input: #d8dbe1;
+    --pg-green-bg: #dcfce7;
+    --pg-green: #15803d;
+    --pg-red-bg: #fee2e2;
+    --pg-red: #b91c1c;
+    --pg-amber-bg: #fef3c7;
+    --pg-amber: #92400e;
+    --pg-font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --pg-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+body.seopigeon-admin #wpbody-content { background: var(--pg-app); }
+
+/* Both kinds of screen drop the 20px gutter #wpcontent adds: the React app
+   draws its own sidebar hard against the admin menu, and on the PHP screens the
+   brand bar runs the full width. The PHP screens put that gutter back one level
+   in, on the content itself, so the bar above it stays flush. */
+body.seopigeon-admin #wpcontent { padding-left: 0; }
+body.seopigeon-admin-page #wpbody-content { padding: 0 20px 65px; }
+body.seopigeon-admin #wpbody,
+body.seopigeon-admin #wpbody-content { overflow-x: hidden; }
+body.seopigeon-admin #wpbody-content > .wrap { max-width: 100%; }
+
+body.seopigeon-admin .wrap {
+    font-family: var(--pg-font);
+    color: var(--pg-ink);
+    padding: 6px 8px 40px 0;
+}
+
+/* Page title, styled like the React screens. */
+body.seopigeon-admin .wrap > h1 {
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    color: var(--pg-ink);
+    padding: 0;
+    margin: 8px 0 16px;
+}
+body.seopigeon-admin .wrap > h1 .dashicons { color: var(--pg-brand); }
+
+/* Tabs */
+body.seopigeon-admin .nav-tab-wrapper {
+    border-bottom: 1px solid var(--pg-border);
+    margin-bottom: 16px;
+    padding-bottom: 0;
+}
+body.seopigeon-admin .nav-tab {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    margin: 0 14px 0 0;
+    padding: 8px 2px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--pg-muted);
+}
+body.seopigeon-admin .nav-tab:hover { color: var(--pg-secondary); }
+body.seopigeon-admin .nav-tab-active,
+body.seopigeon-admin .nav-tab-active:focus,
+body.seopigeon-admin .nav-tab-active:hover {
+    color: var(--pg-brand-dark);
+    border-bottom-color: var(--pg-brand);
+    background: transparent;
+}
+
+/* Cards */
+body.seopigeon-admin .postbox,
+body.seopigeon-admin .card {
+    background: var(--pg-surface);
+    border: 1px solid var(--pg-border);
+    border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+    max-width: none;
+}
+body.seopigeon-admin .postbox .postbox-header {
+    background: var(--pg-subtle);
+    border-bottom: 1px solid var(--pg-border);
+    border-radius: 14px 14px 0 0;
+}
+body.seopigeon-admin .postbox h2,
+body.seopigeon-admin .postbox h3 {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--pg-ink);
+}
+
+/* Tables */
+body.seopigeon-admin .wp-list-table {
+    border: 1px solid var(--pg-border);
+    border-radius: 14px;
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+    background: var(--pg-surface);
+}
+body.seopigeon-admin .wp-list-table thead th {
+    background: var(--pg-subtle);
+    border-bottom: 1px solid var(--pg-border);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--pg-light);
+}
+body.seopigeon-admin .wp-list-table td { border-bottom: 1px solid var(--pg-border); font-size: 13px; }
+body.seopigeon-admin .wp-list-table tr:last-child td { border-bottom: none; }
+body.seopigeon-admin .wp-list-table code { font-family: var(--pg-mono); background: #f0f1f4; }
+
+/* Inputs */
+body.seopigeon-admin input[type="text"],
+body.seopigeon-admin input[type="url"],
+body.seopigeon-admin input[type="email"],
+body.seopigeon-admin input[type="number"],
+body.seopigeon-admin input[type="password"],
+body.seopigeon-admin select,
+body.seopigeon-admin textarea {
+    border: 1px solid var(--pg-border-input);
+    border-radius: 10px;
+    font-size: 13px;
+    color: var(--pg-ink);
+    box-shadow: none;
+}
+body.seopigeon-admin input:focus,
+body.seopigeon-admin select:focus,
+body.seopigeon-admin textarea:focus {
+    border-color: var(--pg-brand);
+    box-shadow: 0 0 0 3px rgba(235, 106, 0, .16);
+    outline: none;
+}
+body.seopigeon-admin input[type="checkbox"]:checked::before { color: var(--pg-brand); }
+body.seopigeon-admin input[type="checkbox"]:focus,
+body.seopigeon-admin input[type="radio"]:focus { border-color: var(--pg-brand); box-shadow: 0 0 0 3px rgba(235, 106, 0, .16); }
+
+/* Buttons */
+body.seopigeon-admin .button {
+    border-radius: 9px;
+    border-color: var(--pg-border-input);
+    background: var(--pg-surface);
+    color: var(--pg-secondary);
+    font-weight: 700;
+    font-size: 12.5px;
+    padding: 3px 12px;
+}
+body.seopigeon-admin .button:hover { background: #f2f3f6; color: var(--pg-ink); border-color: var(--pg-border-input); }
+body.seopigeon-admin .button-primary,
+body.seopigeon-admin .button-primary:focus {
+    background: var(--pg-brand);
+    border-color: var(--pg-brand);
+    color: #fff;
+    text-shadow: none;
+    box-shadow: none;
+}
+body.seopigeon-admin .button-primary:hover { background: var(--pg-brand-dark); border-color: var(--pg-brand-dark); }
+body.seopigeon-admin .button-link-delete { color: var(--pg-red); }
+
+/* Notices */
+body.seopigeon-admin .notice,
+body.seopigeon-admin div.updated,
+body.seopigeon-admin div.error {
+    border-radius: 10px;
+    border-left-width: 3px;
+    box-shadow: none;
+}
+body.seopigeon-admin .notice-success { border-left-color: var(--pg-green); background: var(--pg-green-bg); }
+body.seopigeon-admin .notice-error { border-left-color: var(--pg-red); background: var(--pg-red-bg); }
+body.seopigeon-admin .notice-warning { border-left-color: var(--pg-amber); background: var(--pg-amber-bg); }
+body.seopigeon-admin .notice-info { border-left-color: var(--pg-brand); background: var(--pg-brand-soft); }
+
+/* Slim brand bar above the page title. */
+/* Sits in #wpcontent above #wpbody, so it spans the whole content column —
+   flush to the admin bar and to the menu, like the app screens' own header,
+   rather than floating in from the corner as a rounded card. */
+body.seopigeon-admin .pigeon-brandbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--pg-surface);
+    border: 0;
+    border-bottom: 1px solid var(--pg-border);
+    padding: 10px 20px;
+    margin: 0;
+}
+body.seopigeon-admin .pigeon-brandbar img { width: 22px; height: 22px; border-radius: 6px; }
+body.seopigeon-admin .pigeon-brandbar strong { font-size: 13px; font-weight: 700; }
+body.seopigeon-admin .pigeon-brandbar span { font-size: 11px; color: var(--pg-light); }
+
+/* The plugin's own menu item, tinted to the brand. */
+#adminmenu li.toplevel_page_seopigeon-free .wp-menu-image img { border-radius: 4px; padding: 7px 0 0; }
+#adminmenu li.toplevel_page_seopigeon-free.current > a.menu-top,
+#adminmenu li.toplevel_page_seopigeon-free > a.wp-has-current-submenu {
+    background: #EB6A00;
+    color: #fff;
+}
+
+/*
+ * A card for the PHP screens, matching .pg-card in the React app: the stock
+ * wp-admin form tables sat on the page background with nothing holding them.
+ */
+body.seopigeon-admin .pg-panel {
+    background: var(--pg-surface);
+    border: 1px solid var(--pg-border);
+    border-radius: 14px;
+    padding: 6px 18px 18px;
+    margin: 0 0 14px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+}
+
+body.seopigeon-admin .pg-panel > h2:first-child,
+body.seopigeon-admin .pg-panel > h3:first-child {
+    margin-top: 14px;
+}
+
+body.seopigeon-admin .pg-panel > :last-child { margin-bottom: 0; }
+
+
+/* The upsell screens: one bordered card, matching .pg-card in the app. */
+body.seopigeon-admin .pg-panel {
+    max-width: 620px;
+    background: var(--pg-surface);
+    border: 1px solid var(--pg-border);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+}
+
+body.seopigeon-admin .pg-lead {
+    margin: 0 0 14px;
+    font-size: 13px;
+    color: var(--pg-muted);
+    line-height: 1.6;
+}
+
+body.seopigeon-admin .pg-feature-list {
+    margin: 0 0 18px;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+body.seopigeon-admin .pg-feature-list li {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13px;
+    color: var(--pg-ink);
+}
+
+body.seopigeon-admin .pg-feature-list svg { color: var(--pg-brand); flex-shrink: 0; }
+
+/* Settings is a stock form-table inside our card. wp-admin gives it a 200px
+   label column, 20px of top padding per row and no separators, which reads as
+   two loose columns rather than a list of settings. */
+body.seopigeon-admin .pg-panel .form-table {
+    margin: 0;
+    border-collapse: collapse;
+}
+
+body.seopigeon-admin .pg-panel .form-table th,
+body.seopigeon-admin .pg-panel .form-table td {
+    padding: 14px 0;
+    border-top: 1px solid var(--pg-border);
+    vertical-align: top;
+}
+
+body.seopigeon-admin .pg-panel .form-table tr:first-child th,
+body.seopigeon-admin .pg-panel .form-table tr:first-child td {
+    border-top: 0;
+    /* Only the separator goes on the first row, not the space: 4px left the
+       first label sitting on the top edge of the card. */
+    padding-top: 12px;
+}
+
+body.seopigeon-admin .pg-panel .form-table th {
+    width: 180px;
+    padding-right: 18px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--pg-ink);
+}
+
+body.seopigeon-admin .pg-panel .form-table td label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--pg-secondary);
+}
+
+body.seopigeon-admin .pg-panel .form-table .description {
+    margin: 6px 0 0;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--pg-light);
+}
+
+body.seopigeon-admin .pg-panel .form-table code {
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: var(--pg-rail-3, #f2f3f6);
+    font-family: var(--pg-mono);
+    font-size: 11.5px;
+}
+
+/* The Save button belongs under the card, not floating a paragraph below it. */
+body.seopigeon-admin .wrap p.submit {
+    margin: 14px 0 0;
+    padding: 0;
+}
+
+/* PHP screens keep wp-admin's gutter — but on the content, not on #wpcontent,
+   so the brand bar above can still run the full width of the column. */
+body.seopigeon-admin:not(.seopigeon-app) #wpcontent { padding-left: 0; }
+body.seopigeon-admin:not(.seopigeon-app) #wpbody-content { padding: 0 20px 65px; }
+
+/* in_admin_header prints this above #wpbody-content, so it already spans the
+   column — pulling it out with a negative margin only pushed it under the
+   admin menu. */
+body.seopigeon-admin:not(.seopigeon-app) .pigeon-brandbar {
+    margin: 0;
+}
+
+/* Section heading inside a panel, matching .pg-card-title in the app. */
+body.seopigeon-admin .pg-panel-title {
+    margin: 0 0 10px;
+    padding: 0;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--pg-ink);
+}
+
+/* Buttons with a dashicon in them: the glyph carries the icon font's own
+   line-height, so vertical-align alone left it sitting low and hard against the
+   label. Lay the button out and let the row centre them. */
+body.seopigeon-admin .button .dashicons,
+body.seopigeon-admin .button-primary .dashicons {
+    width: 17px;
+    height: 17px;
+    font-size: 17px;
+    line-height: 1;
+    vertical-align: baseline;
+}
+
+body.seopigeon-admin .wrap .button,
+body.seopigeon-admin .wrap .button-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+/* wp-admin leaves #wpbody-content as content-box, so the horizontal padding
+   above is ADDED to its width — 40px wider than the column it sits in. Nothing
+   showed it because overflow-x is hidden; the page was simply clipped on the
+   right, and any app inside it that cancels the padding with negative margins
+   ended up 40px too wide. */
+body.seopigeon-admin #wpbody-content { box-sizing: border-box; }
+
+/* wp-admin gives .button a line-height of 2.15, which on a 12.5px font is a
+   36px line box — so the button stood 45px tall with the icon floating in the
+   middle of it. Sized like the app's own buttons instead. */
+body.seopigeon-admin .wrap .button,
+body.seopigeon-admin .wrap .button-primary,
+body.seopigeon-admin .wrap .button-secondary {
+    min-height: 0;
+    padding: 8px 14px;
+    line-height: 1.2;
+}
+
+
+/* Dashicons in panel and page headings: the words already say it, and the glyph
+   is the one thing on these screens still drawn in wp-admin's own style. */
+body.seopigeon-admin .wrap > h1 .dashicons,
+body.seopigeon-admin .postbox > h2 .dashicons,
+body.seopigeon-admin .postbox .postbox-header h2 .dashicons {
+    display: none;
+}

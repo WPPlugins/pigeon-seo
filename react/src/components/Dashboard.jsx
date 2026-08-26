@@ -1,162 +1,165 @@
+/*
+ * The Dashboard, drawn with the same primitives as Premium's.
+ *
+ * It used to hand-roll every card, heading and tile in inline styles — a 26px
+ * heading where Premium sets 23px, tiles with their own padding and radius, no
+ * .pg-card anywhere on the page. The content is Free's (there is no audit
+ * endpoint here, and Redirects is a Premium feature) but the furniture is now
+ * the shared one, so the two dashboards line up.
+ */
 import React from 'react';
 import { Link } from 'react-router-dom';
 
-const GlobeIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{width:22,height:22}}>
-    <circle cx="12" cy="12" r="10"/>
-    <line x1="2" y1="12" x2="22" y2="12"/>
-    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-  </svg>
-);
-
-const FileTextIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{width:22,height:22}}>
-    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-    <polyline points="14 2 14 8 20 8"/>
-    <line x1="16" y1="13" x2="8" y2="13"/>
-    <line x1="16" y1="17" x2="8" y2="17"/>
-    <polyline points="10 9 9 9 8 9"/>
-  </svg>
-);
-
-const RedirectIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{width:22,height:22}}>
-    <polyline points="17 1 21 5 17 9"/>
-    <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
-    <polyline points="7 23 3 19 7 15"/>
-    <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
-  </svg>
-);
-
-const quickLinks = [
-  {
-    to: '/sitemap',
-    label: 'Sitemap',
-    desc: 'Generate and manage your XML sitemap for better search engine crawling.',
-    icon: <GlobeIcon />,
-    iconBg: '#EDE9FE',
-    iconColor: '#7C3AED',
-  },
-  {
-    to: '/post-types',
-    label: 'Post Types',
-    desc: 'Configure SEO settings for each post type including titles and meta descriptions.',
-    icon: <FileTextIcon />,
-    iconBg: '#FEF3C7',
-    iconColor: '#D97706',
-  },
-  {
-    to: '/redirects',
-    label: 'Redirects',
-    desc: 'Set up 301 redirects to manage broken links and preserve your SEO rankings.',
-    icon: <RedirectIcon />,
-    iconBg: '#DCFCE7',
-    iconColor: '#16A34A',
-  },
-];
-
-const steps = [
-  {
-    n: 1,
-    title: 'Generate your Sitemap',
-    desc: 'Head to Sitemap settings to create your XML sitemap and submit it to search engines.',
-  },
-  {
-    n: 2,
-    title: 'Configure Post Types',
-    desc: 'Set default SEO titles and meta descriptions for your posts, pages, and custom post types.',
-  },
-  {
-    n: 3,
-    title: 'Set up Redirects',
-    desc: 'Create 301 redirects for any changed URLs to maintain your search rankings and fix broken links.',
-  },
-];
-
-const Dashboard = () => {
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
-
-      {/* Welcome */}
-      <div>
-        <h1 style={{ fontSize: 26, fontWeight: 700, color: '#1E1E2E', margin: '0 0 8px 0', lineHeight: 1.2 }}>
-          Welcome to Pigeon SEO! 👋
-        </h1>
-        <p style={{ fontSize: 15, color: '#64748B', margin: 0, lineHeight: 1.5 }}>
-          Your WordPress SEO toolkit is ready. Explore the features below to get started optimizing your site.
-        </p>
-      </div>
-
-      {/* Quick Links */}
-      <div>
-        <h2 style={{ fontSize: 18, fontWeight: 600, color: '#1E1E2E', margin: '0 0 16px 0' }}>Quick Links</h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20 }}>
-          {quickLinks.map((link) => (
-            <Link
-              key={link.to}
-              to={link.to}
-              style={{
-                background: '#fff',
-                borderRadius: 12,
-                padding: 24,
-                border: '1px solid #F0F0F5',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 16,
-                textDecoration: 'none',
-                color: 'inherit',
-                transition: 'box-shadow 0.2s, transform 0.15s',
-              }}
-              onMouseEnter={e => { e.currentTarget.style.boxShadow = '0 4px 16px rgba(0,0,0,0.10)'; e.currentTarget.style.transform = 'translateY(-1px)'; }}
-              onMouseLeave={e => { e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.05)'; e.currentTarget.style.transform = 'translateY(0)'; }}
-            >
-              <div style={{
-                width: 44, height: 44, borderRadius: 22,
-                background: link.iconBg, color: link.iconColor,
-                display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-              }}>
-                {link.icon}
-              </div>
-              <div>
-                <p style={{ fontSize: 16, fontWeight: 600, color: '#1E293B', margin: '0 0 6px 0' }}>{link.label}</p>
-                <p style={{ fontSize: 13, color: '#64748B', margin: 0, lineHeight: 1.5 }}>{link.desc}</p>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </div>
-
-      {/* Getting Started */}
-      <div>
-        <h2 style={{ fontSize: 18, fontWeight: 600, color: '#1E1E2E', margin: '0 0 16px 0' }}>Getting Started</h2>
-        <div style={{
-          background: '#fff', borderRadius: 12, padding: 24,
-          border: '1px solid #F0F0F5', boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
-          display: 'flex', flexDirection: 'column', gap: 20,
-        }}>
-          {steps.map((step) => (
-            <div key={step.n} style={{ display: 'flex', alignItems: 'flex-start', gap: 16 }}>
-              <div style={{
-                width: 28, height: 28, borderRadius: 14,
-                background: '#6366F1', color: '#fff',
-                fontSize: 13, fontWeight: 700,
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                flexShrink: 0, marginTop: 1,
-              }}>
-                {step.n}
-              </div>
-              <div>
-                <p style={{ fontSize: 14, fontWeight: 600, color: '#1E293B', margin: '0 0 4px 0' }}>{step.title}</p>
-                <p style={{ fontSize: 13, color: '#64748B', margin: 0, lineHeight: 1.5 }}>{step.desc}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-    </div>
-  );
+const TINTS = {
+  brand: { bg: 'var(--pg-brand-soft)', fg: 'var(--pg-brand)' },
+  blue: { bg: 'var(--pg-blue-bg)', fg: 'var(--pg-blue)' },
+  green: { bg: 'var(--pg-green-bg)', fg: '#16A34A' },
+  violet: { bg: 'var(--pg-violet-bg)', fg: 'var(--pg-violet)' },
 };
+
+const IconSitemap = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="16" height="16" aria-hidden="true">
+    <circle cx="12" cy="12" r="10" /><line x1="2" y1="12" x2="22" y2="12" />
+    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+  </svg>
+);
+
+const IconPostTypes = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="16" height="16" aria-hidden="true">
+    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+    <polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" />
+  </svg>
+);
+
+const IconTaxonomies = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="16" height="16" aria-hidden="true">
+    <path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" /><path d="M7 7h.01" />
+  </svg>
+);
+
+const IconRobots = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="16" height="16" aria-hidden="true">
+    <rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />
+  </svg>
+);
+
+const IconLock = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="12" height="12" aria-hidden="true">
+    <rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />
+  </svg>
+);
+
+const QUICK_LINKS = [
+  { to: '/sitemap', label: 'Sitemap', desc: 'Your XML sitemap and what goes in it.', icon: <IconSitemap />, tint: 'violet' },
+  { to: '/post-types', label: 'Post types', desc: 'Title and description templates per type.', icon: <IconPostTypes />, tint: 'blue' },
+  { to: '/taxonomies', label: 'Categories & tags', desc: 'Whether archives are indexed, and what they say.', icon: <IconTaxonomies />, tint: 'green' },
+  { to: '/robots-txt', label: 'Robots.txt', desc: 'What crawlers are allowed to fetch.', icon: <IconRobots />, tint: 'brand' },
+];
+
+const STEPS = [
+  { title: 'Generate your sitemap', desc: 'Submit it to search engines so they can find every page.' },
+  { title: 'Set your post type defaults', desc: 'Templates fill in the titles and descriptions you have not written.' },
+  { title: 'Check what robots can reach', desc: 'A rule in the wrong place hides pages you meant to rank.' },
+];
+
+const Dashboard = () => (
+  <div className="pg-stack" style={{ gap: 18 }}>
+    <div className="pg-page-head">
+      <div>
+        <h1 className="pg-title">Welcome to Pigeon SEO</h1>
+        <p className="pg-subtitle">Your WordPress SEO toolkit. Start with the sitemap and your post type defaults.</p>
+      </div>
+      <div className="pg-row" style={{ gap: 8 }}>
+        <Link to="/post-types" className="pg-btn">Post types</Link>
+        <Link to="/sitemap" className="pg-btn pg-btn-dark">View sitemap</Link>
+      </div>
+    </div>
+
+    <div className="pg-grid-2">
+      {QUICK_LINKS.map((link) => (
+        <Link
+          key={link.to}
+          to={link.to}
+          className="pg-card"
+          style={{ display: 'flex', gap: 12, padding: 16, textDecoration: 'none', color: 'inherit' }}
+        >
+          <span
+            style={{
+              width: 32,
+              height: 32,
+              borderRadius: 9,
+              flexShrink: 0,
+              background: TINTS[link.tint].bg,
+              color: TINTS[link.tint].fg,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            {link.icon}
+          </span>
+          <span>
+            <span style={{ display: 'block', fontSize: 12.5, fontWeight: 700 }}>{link.label}</span>
+            <span style={{ display: 'block', fontSize: 11, fontWeight: 500, color: 'var(--pg-light)', marginTop: 2 }}>{link.desc}</span>
+          </span>
+        </Link>
+      ))}
+    </div>
+
+    {/* Premium's dashboard has this row too, listing what the tier adds. */}
+    <div className="pg-card">
+      <div className="pg-card-head"><span className="pg-card-title">Premium features</span></div>
+      <div className="pg-row" style={{ gap: 12, padding: '13px 18px', borderTop: '1px solid var(--pg-border)' }}>
+        <span className="pg-dot" style={{ background: 'var(--pg-amber-mid)' }} />
+        <div style={{ minWidth: 0 }}>
+          <div style={{ fontSize: 13, fontWeight: 700 }}>Redirects, AI titles and descriptions, and the 404 monitor</div>
+          <div style={{ fontSize: 11.5, fontWeight: 500, color: 'var(--pg-light)' }}>Included with Pigeon SEO Premium.</div>
+        </div>
+        <div style={{ marginLeft: 'auto' }}>
+          <a
+            href="https://seopigeon.com/pricing"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pg-btn pg-btn-lock pg-btn-sm"
+          >
+            <IconLock />
+            See Premium
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div className="pg-card">
+      <div className="pg-card-head"><span className="pg-card-title">Getting started</span></div>
+      <div className="pg-card-body pg-stack" style={{ gap: 14 }}>
+        {STEPS.map((step, i) => (
+          <div key={step.title} className="pg-row" style={{ gap: 12, alignItems: 'flex-start' }}>
+            <span
+              style={{
+                width: 24,
+                height: 24,
+                borderRadius: '50%',
+                flexShrink: 0,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: 12,
+                fontWeight: 800,
+                background: 'var(--pg-brand-soft)',
+                color: 'var(--pg-brand-dark)',
+              }}
+            >
+              {i + 1}
+            </span>
+            <span>
+              <span style={{ display: 'block', fontSize: 13, fontWeight: 700 }}>{step.title}</span>
+              <span style={{ display: 'block', fontSize: 11.5, fontWeight: 500, color: 'var(--pg-light)', marginTop: 2 }}>{step.desc}</span>
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+);
 
 export default Dashboard;

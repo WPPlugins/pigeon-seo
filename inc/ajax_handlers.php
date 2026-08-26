@@ -88,25 +88,72 @@ add_action('admin_enqueue_scripts', function($hook) {
     if (!$screen) return;
     
     // Load React app on Pigeon SEO pages
-    if (strpos($hook, 'seopigeon-free') !== false || ($screen && strpos($screen->id, 'seopigeon-free') !== false)) {
+    // seopigeon-redirects is the same app at another route, so it loads the same bundle.
+    $is_app_screen = strpos($hook, 'seopigeon-free') !== false
+        || strpos($hook, 'seopigeon-redirects') !== false
+        || ($screen && (strpos($screen->id, 'seopigeon-free') !== false || strpos($screen->id, 'seopigeon-redirects') !== false));
+
+    if ($is_app_screen) {
         $build_dir = SEOPIGEON_PLUGIN_DIR . 'react/build/';
         $build_url = SEOPIGEON_PLUGIN_URL . 'react/build/';
         
         // Find the JS file in build/assets/
-        $js_file = '';
+        /*
+         * Newest wins, not last-in-the-directory. scandir returns names in
+         * alphabetical order, so a leftover bundle from an earlier build could
+         * sort after the current one and be the file served — which is exactly
+         * what happened on a test install that had not been cleaned: the app
+         * rendered a route that no longer existed in the bundle it loaded.
+         */
+        $js_file  = '';
         $css_file = '';
+        $js_time  = 0;
+        $css_time = 0;
+
         if (is_dir($build_dir . 'assets/')) {
-            $files = scandir($build_dir . 'assets/');
-            foreach ($files as $file) {
-                if (strpos($file, '.js') !== false && strpos($file, '.map') === false) {
-                    $js_file = $file;
+            foreach ((array) scandir($build_dir . 'assets/') as $file) {
+                $path = $build_dir . 'assets/' . $file;
+
+                if (substr($file, -3) === '.js' && substr($file, -7) !== '.js.map') {
+                    $time = (int) filemtime($path);
+                    if ($time >= $js_time) {
+                        $js_time = $time;
+                        $js_file = $file;
+                    }
                 }
-                if (strpos($file, '.css') !== false) {
-                    $css_file = $file;
+
+                if (substr($file, -4) === '.css' && substr($file, -8) !== '.css.map') {
+                    $time = (int) filemtime($path);
+                    if ($time >= $css_time) {
+                        $css_time = $time;
+                        $css_file = $file;
+                    }
                 }
             }
         }
         
+        /*
+         * The shell stylesheet and the fonts, enqueued here rather than from
+         * templates/react-admin.php: that file is included while the page is
+         * being rendered, so anything it hooks to admin_enqueue_scripts runs
+         * after the hook has fired and never reaches the page. This callback is
+         * registered when the plugin loads, which is why the bundle below has
+         * always arrived.
+         */
+        wp_enqueue_style(
+            'seopigeon-fonts',
+            SEOPIGEON_PLUGIN_URL . 'assets/css/fonts.css',
+            [],
+            SEOPIGEON_VERSION
+        );
+
+        wp_enqueue_style(
+            'seopigeon-admin-shell',
+            SEOPIGEON_PLUGIN_URL . 'assets/css/admin-shell.css',
+            ['seopigeon-fonts'],
+            SEOPIGEON_VERSION
+        );
+
         if ($js_file) {
             wp_enqueue_script(
                 'seopigeon-react',
@@ -127,7 +174,8 @@ add_action('admin_enqueue_scripts', function($hook) {
             wp_localize_script('seopigeon-react', 'seopigeonData', [
                 'restUrl' => rest_url('seopigeon/v1/'),
                 'nonce' => wp_create_nonce('wp_rest'),
-                'ajaxUrl' => admin_url('admin-ajax.php')
+                'ajaxUrl' => admin_url('admin-ajax.php'),
+                'pluginUrl' => SEOPIGEON_PLUGIN_URL,
             ]);
         }
         

@@ -4,6 +4,7 @@ import { HashRouter } from 'react-router-dom';
 import App from './App';
 import MetaBox from './components/MetaBox';
 import './index.css';
+import './pigeon.css';
 
 const rootElement = document.getElementById('seopigeon-root');
 const metaBoxElement = document.getElementById('seopigeon-meta-root');

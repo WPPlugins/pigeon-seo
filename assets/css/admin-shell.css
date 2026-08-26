@@ -1,0 +1,42 @@
+/*
+ * How the React app sits inside wp-admin.
+ *
+ * These rules used to be pushed through wp_add_inline_style('wp-admin', …) from
+ * the page template. That drops silently when the handle has already been
+ * printed, which it had — so none of it ever reached the page and the app
+ * floated 20px in from the admin menu with a strip of grey behind it. A real
+ * stylesheet cannot be swallowed the same way.
+ *
+ * Scoped to body.seopigeon-app, which only the React screens carry: the
+ * PHP-rendered ones (Import from Yoast, Settings) are ordinary wp-admin pages
+ * and want the gutter they were designed with.
+ */
+
+#seopigeon-root {
+    min-height: calc(100vh - 32px);
+    background: var(--pg-app, #f6f7f9);
+}
+
+/* The app draws its own page title. */
+body.seopigeon-app .wrap > h1 {
+    display: none;
+}
+
+body.seopigeon-app #wpcontent {
+    padding-left: 0;
+}
+
+/* wp-admin reserves 65px at the foot of the content for its own footer. Taking
+   that away let the app — which is min-height: calc(100vh - 32px) — run under
+   "Thank you for creating with WordPress" and overlap it by 40px. Premium keeps
+   the reservation, so this does too. */
+
+body.seopigeon-app #wpbody,
+body.seopigeon-app #wpbody-content {
+    overflow-x: hidden;
+}
+
+body.seopigeon-app #wpbody-content > .wrap {
+    max-width: 100%;
+    margin: 0;
+}

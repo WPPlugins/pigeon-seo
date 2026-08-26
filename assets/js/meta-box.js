@@ -174,6 +174,8 @@
                 progress.classList.add('success');
             } else if (length > max) {
                 progress.classList.add('error');
+            } else {
+                progress.classList.add('warning');
             }
         }
         
@@ -198,13 +200,13 @@
             badgeEl.className = 'seopigeon-badge';
             if (length >= min && length <= max) {
                 badgeEl.classList.add('success');
-                badgeEl.textContent = '✓ Perfect';
+                badgeEl.textContent = 'Perfect';
             } else if (length > 0) {
                 badgeEl.classList.add('warning');
-                badgeEl.textContent = '⚠ Needs Work';
+                badgeEl.textContent = 'Needs work';
             } else {
                 badgeEl.classList.add('error');
-                badgeEl.textContent = '✗ Missing';
+                badgeEl.textContent = 'Missing';
             }
         }
         
@@ -286,33 +288,121 @@
     }
     
     /**
-     * Explain the locked button in place, next to the field it belongs to.
-     * One notice at a time, and it clears itself.
+     * What Premium adds, said once and properly.
+     *
+     * This used to print a sentence beside the button and take it away again
+     * after eight seconds — easy to miss, and it pushed the field it sat next
+     * to. A dialog says the same thing where the reader is looking, and stays
+     * until they dismiss it.
      */
-    function showAiUpgradeNotice(button) {
-        const row = button.parentElement || button;
-        let notice = row.querySelector('.seopigeon-ai-upsell');
+    const PREMIUM_AI_FEATURES = [
+        'SEO titles and meta descriptions written for you',
+        'Focus keyword suggestions from the post itself',
+        'Social titles and descriptions in the same pass',
+        'Alt text for images that have none',
+        'The same buttons in the bulk editor, across every post at once',
+    ];
 
-        if (!notice) {
-            notice = document.createElement('span');
-            notice.className = 'seopigeon-ai-upsell';
-            row.appendChild(notice);
+    let aiModal = null;
+
+    function closeAiModal() {
+        if (aiModal) {
+            aiModal.remove();
+            aiModal = null;
+            document.removeEventListener('keydown', onAiModalKey);
         }
+    }
 
-        notice.textContent = '';
+    function onAiModalKey(event) {
+        if (event.key === 'Escape') {
+            closeAiModal();
+        }
+    }
 
-        const text = document.createTextNode(spMetaTemplateData.aiLockedMessage + ' ');
-        const link = document.createElement('a');
-        link.href = spMetaTemplateData.aiUpgradeUrl;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.textContent = spMetaTemplateData.aiUpgradeLabel;
+    function showAiUpgradeModal() {
+        closeAiModal();
 
-        notice.appendChild(text);
-        notice.appendChild(link);
+        const overlay = document.createElement('div');
+        overlay.className = 'seopigeon-modal-overlay';
+        overlay.addEventListener('click', (event) => {
+            if (event.target === overlay) closeAiModal();
+        });
 
-        clearTimeout(notice.dataset.timer);
-        notice.dataset.timer = setTimeout(() => notice.remove(), 8000);
+        const dialog = document.createElement('div');
+        dialog.className = 'seopigeon-modal';
+        dialog.setAttribute('role', 'dialog');
+        dialog.setAttribute('aria-modal', 'true');
+        dialog.setAttribute('aria-label', 'AI generation is a Pigeon SEO Premium feature');
+
+        const head = document.createElement('div');
+        head.className = 'seopigeon-modal-head';
+
+        const pill = document.createElement('span');
+        pill.className = 'seopigeon-modal-pill';
+        pill.textContent = 'PRO';
+
+        const title = document.createElement('strong');
+        title.textContent = 'Generate with AI';
+
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'seopigeon-modal-x';
+        close.setAttribute('aria-label', 'Close');
+        close.textContent = '\u00d7';
+        close.addEventListener('click', closeAiModal);
+
+        head.appendChild(pill);
+        head.appendChild(title);
+        head.appendChild(close);
+
+        const body = document.createElement('div');
+        body.className = 'seopigeon-modal-body';
+
+        const lead = document.createElement('p');
+        lead.className = 'seopigeon-modal-lead';
+        lead.textContent = spMetaTemplateData.aiLockedMessage;
+
+        const list = document.createElement('ul');
+        list.className = 'seopigeon-modal-list';
+
+        PREMIUM_AI_FEATURES.forEach((feature) => {
+            const item = document.createElement('li');
+            item.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+            item.appendChild(document.createTextNode(feature));
+            list.appendChild(item);
+        });
+
+        const actions = document.createElement('div');
+        actions.className = 'seopigeon-modal-actions';
+
+        const notNow = document.createElement('button');
+        notNow.type = 'button';
+        notNow.className = 'seopigeon-modal-btn';
+        notNow.textContent = 'Not now';
+        notNow.addEventListener('click', closeAiModal);
+
+        const upgrade = document.createElement('a');
+        upgrade.className = 'seopigeon-modal-btn seopigeon-modal-btn--primary';
+        upgrade.href = spMetaTemplateData.aiUpgradeUrl;
+        upgrade.target = '_blank';
+        upgrade.rel = 'noopener noreferrer';
+        upgrade.textContent = spMetaTemplateData.aiUpgradeLabel;
+
+        actions.appendChild(notNow);
+        actions.appendChild(upgrade);
+
+        body.appendChild(lead);
+        body.appendChild(list);
+        body.appendChild(actions);
+
+        dialog.appendChild(head);
+        dialog.appendChild(body);
+        overlay.appendChild(dialog);
+        document.body.appendChild(overlay);
+
+        aiModal = overlay;
+        document.addEventListener('keydown', onAiModalKey);
+        close.focus();
     }
 
     // AI Generation
@@ -322,11 +412,16 @@
         if (!spMetaTemplateData.aiEnabled) {
             btn.classList.add('seopigeon-ai-btn--locked');
             btn.title = spMetaTemplateData.aiLockedMessage;
+
+            // A padlock, so the button says what it is before it is pressed.
+            if (spMetaTemplateData.lockIconHtml && !btn.querySelector('.seopigeon-lock-icon')) {
+                btn.insertAdjacentHTML('beforeend', ' ' + spMetaTemplateData.lockIconHtml);
+            }
         }
 
         btn.addEventListener('click', function() {
             // Generation lives in Premium; this build carries no endpoint to ask.
-            showAiUpgradeNotice(this);
+            showAiUpgradeModal();
         });
     });
 
@@ -573,19 +668,21 @@
             seoScoreFill.classList.add('poor');
         }
 
-        // Update badge text based on score
+        // Same bands and wording as Premium's panel.
         let statusText;
-        if (score === 100) {
-            statusText = 'Perfect';
-        } else if (score >= 67) {
+        if (score >= 67) {
             statusText = 'Good';
+        } else if (score >= 34) {
+            statusText = 'Fair';
         } else {
-            statusText = 'Needs Improvement';
+            statusText = 'Poor';
         }
-        seoScoreBadge.textContent = statusText + ' (' + score + '%)';
+        seoScoreBadge.textContent = statusText + ' \u00b7 ' + score;
         seoScoreBadge.className = 'seopigeon-seo-score-badge';
         if (score >= 67) {
             seoScoreBadge.classList.add('good');
+        } else if (score >= 34) {
+            seoScoreBadge.classList.add('medium');
         } else {
             seoScoreBadge.classList.add('poor');
         }
@@ -598,21 +695,16 @@
             calculateSEOScore();
         });
     }
-    const serpTitle = document.getElementById('serp-preview-title');
-    const serpDesc  = document.getElementById('serp-preview-desc');
-
     if (titleInput) {
         titleInput.addEventListener('input', function() {
             updateField(this, 'title-counter', 'title-progress', 'title-status', 'title-badge', 50, 70);
             calculateSEOScore();
-            if (serpTitle) serpTitle.textContent = this.value || serpTitle.dataset.fallback || '';
         });
     }
     if (descInput) {
         descInput.addEventListener('input', function() {
             updateField(this, 'desc-counter', 'desc-progress', 'desc-status', 'desc-badge', 150, 180);
             calculateSEOScore();
-            if (serpDesc) serpDesc.textContent = this.value || serpDesc.dataset.fallback || '';
         });
     }
     

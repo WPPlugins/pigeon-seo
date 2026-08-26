@@ -205,7 +205,8 @@ class SEOPigeon_Settings {
             
             <form method="post" action="">
                 <?php wp_nonce_field('seopigeon_save_settings', 'seopigeon_settings_nonce'); ?>
-                
+
+                <div class="pg-panel">
                 <table class="form-table">
                     <tr>
                         <th scope="row"><?php esc_html_e('XML Sitemap', 'pigeon-seo'); ?></th>
@@ -260,7 +261,8 @@ class SEOPigeon_Settings {
                         </td>
                     </tr>
                 </table>
-                
+                </div>
+
                 <?php submit_button(__('Save Settings', 'pigeon-seo')); ?>
             </form>
         </div>

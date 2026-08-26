@@ -1,4 +1,15 @@
 import React, { useState, useEffect } from 'react';
+import { PageHead, Card, Toast, useToast, CopyButton, Loading, Empty } from './shell/ui';
+
+const POST_TYPE_LABELS = { post: 'Posts', page: 'Pages', product: 'Products' };
+const TAXONOMY_LABELS = { category: 'Categories', post_tag: 'Tags', product_cat: 'Product Categories' };
+
+const FREQUENCY_OPTIONS = [
+  { value: 'manual', label: 'Manual only', description: 'Regenerate only when you click the button' },
+  { value: 'daily', label: 'Daily', description: 'Regenerate once every 24 hours automatically' },
+  { value: 'weekly', label: 'Weekly', description: 'Regenerate once every 7 days automatically' },
+  { value: 'monthly', label: 'Monthly', description: 'Regenerate once every 30 days automatically' },
+];
 
 const Sitemap = () => {
   const [sitemapData, setSitemapData] = useState({
@@ -16,6 +27,8 @@ const Sitemap = () => {
       post_tag: true,
       product_cat: false
     },
+    // Priorities have no editor on this screen; they are held in state only so the
+    // save below posts back whatever the server already had.
     priorities: {
       homepage: 1.0,
       post: 0.8,
@@ -30,7 +43,7 @@ const Sitemap = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [isRegenerating, setIsRegenerating] = useState(false);
-  const [toast, setToast] = useState({ show: false, message: '', type: 'success' });
+  const { toast, showToast, clearToast } = useToast();
 
   const restUrl = window.seopigeonData?.restUrl || '/wp-json/seopigeon/v1/';
   const nonce = window.seopigeonData?.nonce || '';
@@ -63,11 +76,6 @@ const Sitemap = () => {
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const showToast = (message, type = 'success') => {
-    setToast({ show: true, message, type });
-    setTimeout(() => setToast({ show: false, message: '', type: 'success' }), 3000);
   };
 
   const saveSettings = async () => {
@@ -124,13 +132,6 @@ const Sitemap = () => {
     }
   };
 
-  const handlePriorityChange = (key, value) => {
-    setSitemapData(prev => ({
-      ...prev,
-      priorities: { ...prev.priorities, [key]: parseFloat(value) }
-    }));
-  };
-
   const addExclusion = () => {
     if (!newExclusion.trim()) return;
     setSitemapData(prev => ({
@@ -152,305 +153,131 @@ const Sitemap = () => {
     return new Date(dateString).toLocaleString();
   };
 
-  const postTypeLabels = { post: 'Posts', page: 'Pages', product: 'Products' };
-  const taxonomyLabels = { category: 'Categories', post_tag: 'Tags', product_cat: 'Product Categories' };
-  const priorityLabels = { homepage: 'Homepage', post: 'Posts', page: 'Pages', category: 'Categories' };
+  if (isLoading) return <Loading>Loading sitemap settings…</Loading>;
 
-  const frequencyOptions = [
-    { value: 'manual', label: 'Manual only', description: 'Regenerate only when you click the button' },
-    { value: 'daily', label: 'Daily', description: 'Regenerate once every 24 hours automatically' },
-    { value: 'weekly', label: 'Weekly', description: 'Regenerate once every 7 days automatically' },
-    { value: 'monthly', label: 'Monthly', description: 'Regenerate once every 30 days automatically' },
+  const included = [
+    ...Object.entries(sitemapData.postTypes || {}).map(([name, on]) => ({ name, label: POST_TYPE_LABELS[name] || name, on, kind: 'Post type' })),
+    ...(sitemapData.customPostTypes || []).map((cpt) => ({ name: cpt.name, label: cpt.label, on: cpt.enabled, kind: 'Post type' })),
+    ...Object.entries(sitemapData.taxonomies || {}).map(([name, on]) => ({ name, label: TAXONOMY_LABELS[name] || name, on, kind: 'Taxonomy' })),
   ];
 
-  const card = {
-    background: '#fff',
-    borderRadius: 12,
-    border: '1px solid #F0F0F5',
-    boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
-    padding: 24,
-    marginBottom: 24,
-  };
-
-  const sectionTitle = {
-    fontSize: 16,
-    fontWeight: 600,
-    color: '#1E1E2E',
-    margin: '0 0 20px 0',
-    paddingBottom: 16,
-    borderBottom: '1px solid #F0F0F5',
-  };
-
-  const statBox = {
-    padding: '16px 20px',
-    background: '#F8F9FB',
-    borderRadius: 8,
-    border: '1px solid #F0F0F5',
-  };
-
-  const btnPrimary = (disabled) => ({
-    background: disabled ? '#93C5FD' : '#3B82F6',
-    color: '#fff',
-    border: 'none',
-    borderRadius: 6,
-    padding: '10px 20px',
-    fontSize: 13,
-    fontWeight: 600,
-    cursor: disabled ? 'not-allowed' : 'pointer',
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: 8,
-    opacity: disabled ? 0.7 : 1,
-  });
-
-  const btnSuccess = (disabled) => ({
-    background: disabled ? '#86EFAC' : '#22C55E',
-    color: '#fff',
-    border: 'none',
-    borderRadius: 6,
-    padding: '10px 20px',
-    fontSize: 13,
-    fontWeight: 600,
-    cursor: disabled ? 'not-allowed' : 'pointer',
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: 8,
-    opacity: disabled ? 0.7 : 1,
-  });
-
-  const btnDanger = {
-    background: '#FEE2E2',
-    color: '#DC2626',
-    border: '1px solid #FECACA',
-    borderRadius: 6,
-    padding: '6px 12px',
-    fontSize: 12,
-    fontWeight: 500,
-    cursor: 'pointer',
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: 4,
-  };
-
-  if (isLoading) {
-    return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: 200, color: '#64748B', fontSize: 14 }}>
-        Loading sitemap settings...
-      </div>
-    );
-  }
-
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+    <div>
+      <PageHead
+        title="Sitemap"
+        sub="The XML file that tells search engines which pages exist."
+        actions={
+          <>
+            <button type="button" className="pg-btn" onClick={regenerateSitemap} disabled={isRegenerating}>
+              {isRegenerating ? 'Rebuilding…' : 'Rebuild now'}
+            </button>
+            <button type="button" className="pg-btn pg-btn-primary" onClick={saveSettings} disabled={isSaving}>
+              {isSaving ? 'Saving…' : 'Save'}
+            </button>
+          </>
+        }
+      />
 
-      {/* Page Header */}
-      <div style={{ marginBottom: 28 }}>
-        <h1 style={{ fontSize: 26, fontWeight: 700, color: '#1E1E2E', margin: '0 0 8px 0', lineHeight: 1.2 }}>
-          Sitemap Settings
-        </h1>
-        <p style={{ fontSize: 15, color: '#64748B', margin: 0, lineHeight: 1.5 }}>
-          Configure your XML sitemap generation and control which content is included.
-        </p>
-      </div>
-
-      {/* Sitemap Status */}
-      <div style={card}>
-        <h2 style={sectionTitle}>Sitemap Status</h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, marginBottom: 20 }}>
-          <div style={statBox}>
-            <div style={{ fontSize: 11, fontWeight: 600, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8 }}>Sitemap URL</div>
-            <a
-              href={sitemapData.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ color: '#3B82F6', textDecoration: 'none', fontSize: 13, display: 'flex', alignItems: 'center', gap: 4 }}
-            >
-              {sitemapData.url}
-              <span style={{ fontSize: 11 }}>↗</span>
-            </a>
-          </div>
-          <div style={statBox}>
-            <div style={{ fontSize: 11, fontWeight: 600, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8 }}>Last Generated</div>
-            <div style={{ fontSize: 16, fontWeight: 600, color: '#1E293B' }}>{formatDate(sitemapData.lastGenerated)}</div>
-          </div>
-          <div style={statBox}>
-            <div style={{ fontSize: 11, fontWeight: 600, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8 }}>URLs in Sitemap</div>
-            <div style={{ fontSize: 16, fontWeight: 600, color: '#1E293B' }}>{sitemapData.urlCount.toLocaleString()}</div>
+      <Card title="Your sitemap">
+        <div className="pg-row" style={{ gap: 10, padding: '14px 18px', background: 'var(--pg-subtle)', borderBottom: '1px solid var(--pg-border)' }}>
+          <span className="pg-mono" style={{ fontSize: 12.5, wordBreak: 'break-all' }}>{sitemapData.url}</span>
+          <div className="pg-row" style={{ marginLeft: 'auto', gap: 8 }}>
+            <CopyButton value={sitemapData.url} />
+            <a className="pg-btn pg-btn-sm" href={sitemapData.url} target="_blank" rel="noopener noreferrer">Open</a>
           </div>
         </div>
-        <button onClick={regenerateSitemap} disabled={isRegenerating} style={btnPrimary(isRegenerating)}>
-          <span style={{ display: 'inline-block', animation: isRegenerating ? 'spin 1s linear infinite' : 'none' }}>⟳</span>
-          {isRegenerating ? 'Regenerating...' : 'Regenerate Now'}
-        </button>
-      </div>
-
-      {/* Auto Regeneration */}
-      <div style={card}>
-        <h2 style={sectionTitle}>Auto Regeneration</h2>
-        <p style={{ fontSize: 13, color: '#64748B', margin: '0 0 16px 0', lineHeight: 1.6 }}>
-          Choose how often your sitemap should be automatically regenerated. WordPress cron will handle the schedule.
-        </p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10 }}>
-          {frequencyOptions.map((opt) => {
-            const isSelected = sitemapData.regenerationFrequency === opt.value;
-            return (
-              <div
-                key={opt.value}
-                onClick={() => setSitemapData(prev => ({ ...prev, regenerationFrequency: opt.value }))}
-                style={{
-                  padding: '14px 16px',
-                  borderRadius: 8,
-                  border: isSelected ? '2px solid #3B82F6' : '1px solid #E2E8F0',
-                  background: isSelected ? '#EFF6FF' : '#F8F9FB',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: 12,
-                  transition: 'border-color 0.15s, background 0.15s',
-                }}
-              >
-                <div style={{
-                  width: 18,
-                  height: 18,
-                  borderRadius: '50%',
-                  border: isSelected ? '5px solid #3B82F6' : '2px solid #CBD5E1',
-                  background: '#fff',
-                  marginTop: 1,
-                  flexShrink: 0,
-                  transition: 'border 0.15s',
-                }} />
-                <div>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: isSelected ? '#1D4ED8' : '#1E293B', marginBottom: 2 }}>
-                    {opt.label}
-                  </div>
-                  <div style={{ fontSize: 12, color: '#64748B', lineHeight: 1.4 }}>
-                    {opt.description}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-        {sitemapData.regenerationFrequency !== 'manual' && (
-          <div style={{ marginTop: 14, padding: '10px 14px', background: '#F0FDF4', border: '1px solid #BBF7D0', borderRadius: 8, fontSize: 12, color: '#15803D', display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span>✓</span>
-            Sitemap will be automatically regenerated <strong>{sitemapData.regenerationFrequency}</strong>. Save settings to apply.
+        <div className="pg-row" style={{ gap: 28, padding: '14px 18px' }}>
+          <div>
+            <div className="pg-micro">URLs in sitemap</div>
+            <div className="pg-mono" style={{ fontSize: 18, fontWeight: 800 }}>{sitemapData.urlCount.toLocaleString()}</div>
           </div>
-        )}
-      </div>
-
-      {/* Included Content */}
-      <div style={card}>
-        <h2 style={sectionTitle}>Included Content</h2>
-        <p style={{ fontSize: 13, color: '#64748B', margin: '0 0 16px 0', lineHeight: 1.6 }}>
-          The following content types are automatically included based on their indexing settings.
-          Manage indexing in <strong style={{ color: '#1E293B' }}>Post Types</strong> and <strong style={{ color: '#1E293B' }}>Categories &amp; tags</strong> sections.
-        </p>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-          <div style={statBox}>
-            <div style={{ fontSize: 11, fontWeight: 600, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8 }}>Post Types in Sitemap</div>
-            <div style={{ fontSize: 14, fontWeight: 600, color: '#1E293B' }}>
-              {Object.entries(sitemapData.postTypes)
-                .filter(([_, enabled]) => enabled)
-                .map(([pt]) => postTypeLabels[pt] || pt)
-                .concat(sitemapData.customPostTypes.filter(cpt => cpt.enabled).map(cpt => cpt.label))
-                .join(', ') || 'None'}
-            </div>
-          </div>
-          <div style={statBox}>
-            <div style={{ fontSize: 11, fontWeight: 600, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8 }}>Taxonomies in Sitemap</div>
-            <div style={{ fontSize: 14, fontWeight: 600, color: '#1E293B' }}>
-              {Object.entries(sitemapData.taxonomies)
-                .filter(([_, enabled]) => enabled)
-                .map(([t]) => taxonomyLabels[t] || t)
-                .join(', ') || 'None'}
-            </div>
+          <div>
+            <div className="pg-micro">Last generated</div>
+            <div style={{ fontSize: 13, fontWeight: 700 }}>{formatDate(sitemapData.lastGenerated)}</div>
           </div>
         </div>
-      </div>
+      </Card>
 
-      {/* Exclusions */}
-      <div style={card}>
-        <h2 style={sectionTitle}>Exclusions</h2>
-        <p style={{ fontSize: 13, color: '#64748B', margin: '0 0 16px 0' }}>
-          Add URLs or patterns to exclude from the sitemap.
+      <Card title="What goes in it">
+        <p style={{ margin: 0, padding: '12px 18px 0', fontSize: 12, color: 'var(--pg-light)' }}>
+          A type is included when it is set to be indexed. Change that in Post types and in Categories &amp; tags.
         </p>
-        {sitemapData.exclusions.length > 0 ? (
-          <div style={{ marginBottom: 16 }}>
-            {sitemapData.exclusions.map((exclusion, index) => (
-              <div key={index} style={{
-                display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                padding: '10px 14px', background: '#F8F9FB', borderRadius: 8,
-                border: '1px solid #F0F0F5', marginBottom: 8,
-              }}>
-                <span style={{ fontSize: 13, color: '#1E293B', wordBreak: 'break-all' }}>{exclusion}</span>
-                <button onClick={() => removeExclusion(index)} style={btnDanger}>
-                  ✕ Remove
-                </button>
-              </div>
-            ))}
-          </div>
+        {included.length === 0 ? (
+          <Empty>Nothing is being indexed yet.</Empty>
         ) : (
-          <div style={{
-            textAlign: 'center', padding: '28px 20px', color: '#94A3B8', fontSize: 13,
-            background: '#F8F9FB', borderRadius: 8, border: '1px dashed #E2E8F0', marginBottom: 16,
-          }}>
-            No exclusions added yet.
-          </div>
+          included.map((row) => (
+            <div key={`${row.kind}-${row.name}`} className="pg-row" style={{ gap: 12, padding: '12px 18px', borderTop: '1px solid var(--pg-border)' }}>
+              <div>
+                <div style={{ fontSize: 13, fontWeight: 700 }}>{row.label}</div>
+                <div style={{ fontSize: 11.5, color: 'var(--pg-light)' }}>{row.kind} · <code className="pg-mono">{row.name}</code></div>
+              </div>
+              <span className={`pg-pill ${row.on ? 'pg-pill-green' : 'pg-pill-grey'}`} style={{ marginLeft: 'auto' }}>
+                {row.on ? 'IN SITEMAP' : 'EXCLUDED'}
+              </span>
+            </div>
+          ))
         )}
-        <div style={{ display: 'flex', gap: 10 }}>
-          <input
-            type="text"
-            value={newExclusion}
-            onChange={(e) => setNewExclusion(e.target.value)}
-            onKeyPress={(e) => e.key === 'Enter' && addExclusion()}
-            placeholder="Enter URL or pattern to exclude..."
-            style={{
-              flex: 1, padding: '10px 12px', border: '1px solid #E2E8F0',
-              borderRadius: 6, fontSize: 13, color: '#1E293B', outline: 'none',
-              background: '#fff',
-            }}
-          />
-          <button onClick={addExclusion} disabled={!newExclusion.trim()} style={btnSuccess(!newExclusion.trim())}>
-            + Add
-          </button>
+      </Card>
+
+      <Card title="How often it rebuilds">
+        <div className="pg-card-body">
+          <p style={{ margin: '0 0 12px', fontSize: 12, color: 'var(--pg-light)' }}>
+            Choose how often your sitemap should be automatically regenerated. WordPress cron will handle the schedule.
+          </p>
+          <div className="pg-grid-2">
+            {FREQUENCY_OPTIONS.map((opt) => {
+              const isSelected = sitemapData.regenerationFrequency === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  className={`pg-package${isSelected ? ' is-selected' : ''}`}
+                  style={{ alignItems: 'flex-start', flexDirection: 'column', gap: 3 }}
+                  onClick={() => setSitemapData(prev => ({ ...prev, regenerationFrequency: opt.value }))}
+                >
+                  <span style={{ fontSize: 13, fontWeight: 700 }}>{opt.label}</span>
+                  <span style={{ fontSize: 11.5, color: 'var(--pg-light)' }}>{opt.description}</span>
+                </button>
+              );
+            })}
+          </div>
+          {sitemapData.regenerationFrequency !== 'manual' && (
+            <div style={{ marginTop: 12, padding: '10px 12px', borderRadius: 10, fontSize: 12, fontWeight: 600, color: 'var(--pg-green)', background: 'var(--pg-green-bg)' }}>
+              Sitemap will be automatically regenerated <strong>{sitemapData.regenerationFrequency}</strong>. Save to apply.
+            </div>
+          )}
         </div>
-      </div>
+      </Card>
 
-      {/* Save Button */}
-      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-        <button onClick={saveSettings} disabled={isSaving} style={btnSuccess(isSaving)}>
-          <span>{isSaving ? '⟳' : '💾'}</span>
-          {isSaving ? 'Saving...' : 'Save Settings'}
-        </button>
-      </div>
-
-      {/* Toast */}
-      {toast.show && (
-        <div style={{
-          position: 'fixed', bottom: 24, right: 24,
-          padding: '12px 20px', borderRadius: 8,
-          boxShadow: '0 4px 16px rgba(0,0,0,0.12)',
-          display: 'flex', alignItems: 'center', gap: 10,
-          zIndex: 9999, color: '#fff', fontSize: 13, fontWeight: 500,
-          background: toast.type === 'error' ? '#EF4444' : '#22C55E',
-          animation: 'slideIn 0.3s ease',
-        }}>
-          <span>{toast.type === 'error' ? '✕' : '✓'}</span>
-          {toast.message}
+      <Card title="Leave these out">
+        <div className="pg-card-body">
+          {sitemapData.exclusions.length === 0 ? (
+            <Empty>No exclusions added yet.</Empty>
+          ) : (
+            <div className="pg-stack" style={{ gap: 8, marginBottom: 12 }}>
+              {sitemapData.exclusions.map((exclusion, index) => (
+                <div key={`${exclusion}-${index}`} className="pg-row" style={{ gap: 10, background: 'var(--pg-subtle)', border: '1px solid var(--pg-border)', borderRadius: 10, padding: '9px 12px' }}>
+                  <span className="pg-mono" style={{ fontSize: 12, wordBreak: 'break-all' }}>{exclusion}</span>
+                  <button type="button" className="pg-btn pg-btn-sm" style={{ marginLeft: 'auto' }} onClick={() => removeExclusion(index)}>Remove</button>
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="pg-row" style={{ gap: 8 }}>
+            <input
+              type="text"
+              className="pg-input pg-input-mono"
+              value={newExclusion}
+              onChange={(e) => setNewExclusion(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && addExclusion()}
+              placeholder="/private-page/ or /tag/*"
+            />
+            <button type="button" className="pg-btn" onClick={addExclusion} disabled={!newExclusion.trim()}>Add</button>
+          </div>
         </div>
-      )}
+      </Card>
 
-      <style>{`
-        @keyframes slideIn {
-          from { transform: translateY(20px); opacity: 0; }
-          to { transform: translateY(0); opacity: 1; }
-        }
-        @keyframes spin {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-      `}</style>
+      <Toast toast={toast} onDone={clearToast} />
     </div>
   );
 };

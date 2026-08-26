@@ -1,4 +1,28 @@
 import React, { useState, useEffect } from 'react';
+import { PageHead, Card, Toast, useToast, CopyButton, Loading } from './shell/ui';
+
+const BEST_PRACTICES = [
+  'Include a site description (> line)',
+  'Add your Sitemap URL',
+  'Link to key content sections',
+  'Keep it concise and structured',
+  'Review and update regularly',
+];
+
+/* What Premium's AI writes — the same wording the editor's dialog uses. */
+const AI_ACTIONS = [
+  'SEO titles and meta descriptions',
+  'Focus keyword suggestions',
+  'Social titles and descriptions',
+  'Alt text for images that have none',
+  'The same, in bulk across every post',
+];
+
+const IconLock = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="var(--pg-brand)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" width="12" height="12" aria-hidden="true" style={{ flexShrink: 0 }}>
+    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />
+  </svg>
+);
 
 const LlmsTxt = () => {
   const [content, setContent] = useState('');
@@ -7,14 +31,13 @@ const LlmsTxt = () => {
   const [saving, setSaving] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [testResult, setTestResult] = useState(null);
-  const [toast, setToast] = useState({ show: false, message: '', type: 'success' });
   const [stats, setStats] = useState({ sectionCount: 0, linkCount: 0, hasDescription: false, hasSitemap: false });
   const [settings, setSettings] = useState({
     includePosts: true,
     includePages: true,
     includeProducts: false,
   });
-  const [copied, setCopied] = useState(false);
+  const { toast, showToast, clearToast } = useToast();
 
   const restUrl = window.seopigeonData?.restUrl || '/wp-json/seopigeon/v1/';
   const nonce = window.seopigeonData?.nonce || '';
@@ -25,11 +48,6 @@ const LlmsTxt = () => {
 
   useEffect(() => { loadLlmsTxt(); }, []);
   useEffect(() => { analyzeContent(); }, [content]);
-
-  const showToast = (message, type = 'success') => {
-    setToast({ show: true, message, type });
-    setTimeout(() => setToast({ show: false, message: '', type: 'success' }), 3000);
-  };
 
   const loadLlmsTxt = async () => {
     try {
@@ -99,6 +117,8 @@ const LlmsTxt = () => {
     });
   };
 
+  /* Auto-generation is a Premium feature, so nothing in this screen calls this;
+     it is kept here so the two plugins' handlers stay line-for-line comparable. */
   const generateAutoContent = async () => {
     setGenerating(true);
     try {
@@ -146,207 +166,147 @@ const LlmsTxt = () => {
     }
   };
 
-  const copyUrl = () => {
-    navigator.clipboard.writeText(`${origin}/llms.txt`).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    });
-  };
+  if (loading) return <Loading>Loading llms.txt…</Loading>;
 
   const hasChanges = content !== originalContent;
 
-  const Toggle = ({ checked, onChange }) => (
-    <div onClick={onChange} style={{
-      width: 40, height: 22, borderRadius: 11, flexShrink: 0,
-      background: checked ? '#3B82F6' : '#CBD5E1',
-      position: 'relative', cursor: 'pointer', transition: 'background 0.2s',
-    }}>
-      <div style={{
-        position: 'absolute', top: 2, left: checked ? 20 : 2,
-        width: 18, height: 18, borderRadius: '50%', background: '#fff',
-        transition: 'left 0.2s', boxShadow: '0 1px 3px rgba(0,0,0,0.2)',
-      }} />
-    </div>
-  );
-
-  if (loading) {
-    return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 200, color: '#64748B', fontSize: 14, gap: 10 }}>
-        <div style={{ width: 18, height: 18, border: '3px solid #E2E8F0', borderTop: '3px solid #3B82F6', borderRadius: '50%', animation: 'spin 1s linear infinite' }} />
-        Loading llms.txt…
-      </div>
-    );
-  }
-
-  const sideCard = {
-    background: '#fff', borderRadius: 12, border: '1px solid #F0F0F5',
-    boxShadow: '0 2px 8px rgba(0,0,0,0.05)', padding: 20,
-  };
-  const sideTitle = {
-    fontSize: 13, fontWeight: 700, color: '#1E1E2E',
-    margin: '0 0 14px 0', paddingBottom: 12, borderBottom: '1px solid #F0F0F5',
-  };
-
   return (
     <div>
-      {/* Page Header */}
-      <div style={{ marginBottom: 28 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-          <h1 style={{ fontSize: 26, fontWeight: 700, color: '#1E1E2E', margin: 0 }}>AI Features</h1>
-          <span style={{ padding: '3px 12px', background: 'linear-gradient(90deg, #615fff22, #9810fa22)', color: '#7C3AED', borderRadius: 20, fontSize: 11, fontWeight: 700, border: '1px solid #DDD6FE' }}>llms.txt</span>
-        </div>
-        <p style={{ fontSize: 15, color: '#64748B', margin: 0 }}>
-          Control how AI crawlers and large language models can access your website content.
-        </p>
-      </div>
+      <PageHead
+        title="AI Features"
+        sub="Control how AI crawlers and large language models can access your website content."
+        actions={
+          <button type="button" className="pg-btn pg-btn-primary" onClick={saveLlmsTxt} disabled={!hasChanges || saving}>
+            {saving ? 'Saving…' : 'Save'}
+          </button>
+        }
+      />
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 290px', gap: 24, alignItems: 'start' }}>
-
-        {/* ── Editor Card ── */}
-        <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #F0F0F5', boxShadow: '0 2px 8px rgba(0,0,0,0.05)', overflow: 'hidden' }}>
-
-          {/* Editor header bar */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 20px', background: '#1E293B', borderBottom: '1px solid #0F172A' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <div style={{ width: 11, height: 11, borderRadius: '50%', background: '#F87171' }} />
-              <div style={{ width: 11, height: 11, borderRadius: '50%', background: '#FBBF24' }} />
-              <div style={{ width: 11, height: 11, borderRadius: '50%', background: '#34D399' }} />
-              <span style={{ marginLeft: 10, fontSize: 12, fontWeight: 500, color: '#94A3B8', fontFamily: 'monospace' }}>/llms.txt</span>
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button onClick={testLlmsTxt}
-                style={{ padding: '5px 14px', fontSize: 12, fontWeight: 600, background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 6, cursor: 'pointer', color: '#CBD5E1' }}>
-                Test
-              </button>
-              <button onClick={resetToDefault}
-                style={{ padding: '5px 14px', fontSize: 12, fontWeight: 600, background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.25)', borderRadius: 6, cursor: 'pointer', color: '#F87171' }}>
-                Reset
-              </button>
-            </div>
-          </div>
-
-          {/* Test result banner */}
-          {testResult && (
-            <div style={{ padding: '10px 20px', background: testResult.valid ? '#DCFCE7' : '#FEE2E2', borderBottom: `1px solid ${testResult.valid ? '#BBF7D0' : '#FECACA'}`, display: 'flex', alignItems: 'center', gap: 10 }}>
-              <span style={{ fontSize: 13, fontWeight: 700, color: testResult.valid ? '#15803D' : '#DC2626' }}>{testResult.valid ? '✓ Valid' : '✗ Invalid'}</span>
-              <span style={{ fontSize: 13, color: testResult.valid ? '#166534' : '#991B1B' }}>{testResult.message}</span>
-            </div>
-          )}
-
-          {/* Textarea */}
-          <textarea
-            value={content}
-            onChange={e => setContent(e.target.value)}
-            style={{
-              width: '100%', minHeight: 460, padding: 20,
-              fontFamily: "'Fira Code', 'Cascadia Code', 'Courier New', monospace",
-              fontSize: 13, lineHeight: 1.8,
-              border: 'none', outline: 'none', resize: 'vertical',
-              background: '#0F172A', color: '#E2E8F0',
-              boxSizing: 'border-box', display: 'block',
-              caretColor: '#3B82F6',
-            }}
-            placeholder="Enter your llms.txt content…"
-            spellCheck={false}
-          />
-
-          {/* Editor footer */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 20px', background: '#1E293B', borderTop: '1px solid #0F172A' }}>
-            <span style={{ fontSize: 12, color: '#64748B' }}>
-              {content.length.toLocaleString()} chars · {content.split('\n').length} lines
-              {hasChanges && <span style={{ marginLeft: 10, color: '#FBBF24', fontWeight: 600 }}>● Unsaved changes</span>}
-            </span>
-            <button onClick={saveLlmsTxt} disabled={!hasChanges || saving}
-              style={{
-                padding: '8px 20px', fontSize: 13, fontWeight: 600,
-                background: hasChanges ? '#3B82F6' : '#334155',
-                color: hasChanges ? '#fff' : '#64748B', border: 'none', borderRadius: 6,
-                cursor: hasChanges ? 'pointer' : 'not-allowed', transition: 'background 0.2s',
-              }}>
-              {saving ? '⟳ Saving…' : 'Save Changes'}
-            </button>
-          </div>
-        </div>
-
-        {/* ── Sidebar ── */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-
-          {/* Stats */}
-          <div style={sideCard}>
-            <div style={sideTitle}>Analysis</div>
-            {[
-              { label: 'Sections', value: stats.sectionCount, good: stats.sectionCount > 0 },
-              { label: 'Links', value: stats.linkCount, good: stats.linkCount > 0 },
-              { label: 'Description', value: stats.hasDescription ? 'Yes' : 'No', good: stats.hasDescription },
-              { label: 'Sitemap linked', value: stats.hasSitemap ? 'Yes' : 'No', good: stats.hasSitemap },
-            ].map((s, i, arr) => (
-              <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '9px 0', borderBottom: i < arr.length - 1 ? '1px solid #F8F9FB' : 'none' }}>
-                <span style={{ fontSize: 12, color: '#64748B' }}>{s.label}</span>
-                <span style={{ fontSize: 12, fontWeight: 700, color: s.good ? '#16A34A' : '#DC2626' }}>{s.value}</span>
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 300px', gap: 14, alignItems: 'start' }}>
+        <div>
+          <Card
+            title="/llms.txt"
+            actions={
+              <>
+                <CopyButton value={`${origin}/llms.txt`} label="Copy URL" />
+                <a className="pg-btn pg-btn-sm" href={`${origin}/llms.txt`} target="_blank" rel="noopener noreferrer">Open</a>
+                <button type="button" className="pg-btn pg-btn-sm" onClick={testLlmsTxt}>Test</button>
+                <button type="button" className="pg-btn pg-btn-sm" onClick={resetToDefault}>Reset</button>
+              </>
+            }
+          >
+            {testResult && (
+              <div className="pg-row" style={{ gap: 10, padding: '10px 18px', borderTop: '1px solid var(--pg-border)' }}>
+                <span className={`pg-pill ${testResult.valid ? 'pg-pill-green' : 'pg-pill-red'}`}>
+                  {testResult.valid ? 'VALID' : 'INVALID'}
+                </span>
+                <span style={{ fontSize: 12.5, color: 'var(--pg-muted)' }}>{testResult.message}</span>
               </div>
-            ))}
-          </div>
+            )}
 
-          {/* Auto-Generate - Premium only */}
+            <textarea
+              className="pg-input-mono"
+              value={content}
+              onChange={e => setContent(e.target.value)}
+              placeholder="Enter your llms.txt content…"
+              spellCheck={false}
+              style={{
+                display: 'block',
+                width: '100%',
+                minHeight: 380,
+                padding: 18,
+                border: 'none',
+                outline: 'none',
+                resize: 'vertical',
+                fontSize: 12.5,
+                lineHeight: 1.7,
+                background: 'transparent',
+                color: 'var(--pg-ink)',
+              }}
+            />
 
-          {/* URL */}
-          <div style={sideCard}>
-            <div style={sideTitle}>Your llms.txt URL</div>
-            <div style={{ padding: '10px 12px', background: '#F0FDF4', border: '1px solid #BBF7D0', borderRadius: 8, marginBottom: 10 }}>
-              <a href={`${origin}/llms.txt`} target="_blank" rel="noopener noreferrer"
-                style={{ fontSize: 12, color: '#15803D', textDecoration: 'none', wordBreak: 'break-all', fontFamily: 'monospace' }}>
-                {origin}/llms.txt <span style={{ fontSize: 10 }}>↗</span>
+            <div className="pg-row" style={{ padding: '10px 18px', borderTop: '1px solid var(--pg-border)', background: 'var(--pg-subtle)' }}>
+              <span className="pg-mono" style={{ fontSize: 11.5, color: 'var(--pg-light)' }}>
+                {content.length.toLocaleString()} chars · {content.split('\n').length} lines
+              </span>
+              {hasChanges && <span className="pg-pill pg-pill-amber" style={{ marginLeft: 10 }}>UNSAVED</span>}
+            </div>
+          </Card>
+        </div>
+
+        <div>
+          {/*
+            Premium's version of this screen lists the AI actions and what each
+            costs. Free has no AI generation at all, and said nothing about it
+            here — so the screen called "AI Features" covered only llms.txt, and
+            the buttons in the editor were the sole hint that generation exists.
+          */}
+          <Card title="AI generation">
+            <div className="pg-card-body">
+              <p style={{ margin: 0, fontSize: 12, lineHeight: 1.6, color: 'var(--pg-light)' }}>
+                Pigeon SEO Premium writes these for you, from the post itself.
+              </p>
+              <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 7 }}>
+                {AI_ACTIONS.map((action) => (
+                  <li key={action} className="pg-row" style={{ gap: 8, fontSize: 12.5 }}>
+                    <IconLock />
+                    {action}
+                  </li>
+                ))}
+              </ul>
+              <a
+                href="https://seopigeon.com/pricing"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pg-btn pg-btn-lock pg-btn-sm"
+              >
+                See Premium
               </a>
             </div>
-            <button onClick={copyUrl}
-              style={{ width: '100%', padding: '8px', background: copied ? '#22C55E' : '#F1F5F9', color: copied ? '#fff' : '#1E293B', border: '1px solid #E2E8F0', borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }}>
-              {copied ? '✓ Copied!' : 'Copy URL'}
-            </button>
-            <div style={{ fontSize: 11, color: '#94A3B8', marginTop: 8 }}>Share this URL with AI providers and crawlers.</div>
-          </div>
+          </Card>
 
-          {/* About */}
-          <div style={sideCard}>
-            <div style={sideTitle}>About llms.txt</div>
-            <div style={{ padding: '12px 14px', background: '#EFF6FF', border: '1px solid #BFDBFE', borderRadius: 8, fontSize: 12, color: '#1E293B', lineHeight: 1.6 }}>
-              <div style={{ fontWeight: 700, marginBottom: 6 }}>What is llms.txt?</div>
-              <p style={{ margin: '0 0 8px 0', color: '#64748B' }}>A standard that helps AI crawlers understand which content on your site can be used for training language models.</p>
-              <a href="https://llmstxt.org/" target="_blank" rel="noopener noreferrer" style={{ color: '#3B82F6', textDecoration: 'none', fontWeight: 600, fontSize: 12 }}>Learn more →</a>
-            </div>
-          </div>
-
-          {/* Best Practices */}
-          <div style={sideCard}>
-            <div style={sideTitle}>Best Practices</div>
+          <Card title="Analysis">
             {[
-              'Include a site description (> line)',
-              'Add your Sitemap URL',
-              'Link to key content sections',
-              'Keep it concise and structured',
-              'Review and update regularly',
-            ].map((tip, i) => (
-              <div key={i} style={{ display: 'flex', gap: 8, padding: '7px 0', borderBottom: i < 4 ? '1px solid #F8F9FB' : 'none' }}>
-                <span style={{ color: '#3B82F6', fontWeight: 700, fontSize: 12, flexShrink: 0 }}>✓</span>
-                <span style={{ fontSize: 12, color: '#64748B', lineHeight: 1.5 }}>{tip}</span>
+              ['Sections', stats.sectionCount, stats.sectionCount > 0],
+              ['Links', stats.linkCount, stats.linkCount > 0],
+              ['Description', stats.hasDescription ? 'Yes' : 'No', stats.hasDescription],
+              ['Sitemap linked', stats.hasSitemap ? 'Yes' : 'No', stats.hasSitemap],
+            ].map(([label, value, good]) => (
+              <div key={label} className="pg-row" style={{ justifyContent: 'space-between', padding: '10px 18px', borderTop: '1px solid var(--pg-border)' }}>
+                <span style={{ fontSize: 12, color: 'var(--pg-muted)' }}>{label}</span>
+                <span className="pg-mono" style={{ fontSize: 12, fontWeight: 700, color: good ? 'var(--pg-green)' : 'var(--pg-red)' }}>{value}</span>
               </div>
             ))}
-          </div>
+          </Card>
 
+          <Card title="About llms.txt">
+            <div className="pg-card-body">
+              <p style={{ margin: 0, fontSize: 12, lineHeight: 1.6, color: 'var(--pg-light)' }}>
+                A standard that helps AI crawlers understand which content on your site can be used for training language models.
+              </p>
+              <a
+                href="https://llmstxt.org/"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ display: 'inline-block', marginTop: 8, fontSize: 12, fontWeight: 700, color: 'var(--pg-brand)', textDecoration: 'none' }}
+              >
+                Learn more →
+              </a>
+            </div>
+          </Card>
+
+          <Card title="Best Practices">
+            {BEST_PRACTICES.map(tip => (
+              <div key={tip} className="pg-row" style={{ gap: 8, alignItems: 'flex-start', padding: '9px 18px', borderTop: '1px solid var(--pg-border)' }}>
+                <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--pg-green)', flexShrink: 0 }}>✓</span>
+                <span style={{ fontSize: 12, lineHeight: 1.5, color: 'var(--pg-muted)' }}>{tip}</span>
+              </div>
+            ))}
+          </Card>
         </div>
       </div>
 
-      {/* Toast */}
-      {toast.show && (
-        <div style={{
-          position: 'fixed', bottom: 24, right: 24, padding: '12px 20px', borderRadius: 8,
-          boxShadow: '0 4px 16px rgba(0,0,0,0.12)', display: 'flex', alignItems: 'center', gap: 10,
-          zIndex: 9999, color: '#fff', fontSize: 13, fontWeight: 500,
-          background: toast.type === 'error' ? '#EF4444' : '#22C55E',
-        }}>
-          <span>{toast.type === 'error' ? '✕' : '✓'}</span>
-          {toast.message}
-        </div>
-      )}
+      <Toast toast={toast} onDone={clearToast} />
     </div>
   );
 };

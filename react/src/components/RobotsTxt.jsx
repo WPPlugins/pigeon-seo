@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { PageHead, Card, Toast, useToast, Loading } from './shell/ui';
 
 const RobotsTxt = () => {
   const [content, setContent] = useState('');
@@ -7,7 +8,7 @@ const RobotsTxt = () => {
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState(null);
-  const [toast, setToast] = useState({ show: false, message: '', type: 'success' });
+  const { toast, showToast, clearToast } = useToast();
   const [stats, setStats] = useState({
     hasSitemap: false,
     userAgentCount: 0,
@@ -54,11 +55,6 @@ Sitemap: ${window.location.origin}/sitemap.xml
 
   useEffect(() => { loadRobotsTxt(); }, []);
   useEffect(() => { analyzeContent(); }, [content]);
-
-  const showToast = (message, type = 'success') => {
-    setToast({ show: true, message, type });
-    setTimeout(() => setToast({ show: false, message: '', type: 'success' }), 3000);
-  };
 
   const loadRobotsTxt = async () => {
     try {
@@ -148,252 +144,150 @@ Sitemap: ${window.location.origin}/sitemap.xml
 
   const hasChanges = content !== originalContent;
 
-  if (loading) {
-    return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: 200, color: '#64748B', fontSize: 14 }}>
-        Loading robots.txt...
-      </div>
-    );
-  }
-
-  const card = {
-    background: '#fff',
-    borderRadius: 12,
-    border: '1px solid #F0F0F5',
-    boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
-    overflow: 'hidden',
-  };
-
-  const sideCard = {
-    background: '#fff',
-    borderRadius: 12,
-    border: '1px solid #F0F0F5',
-    boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
-    padding: 20,
-  };
+  if (loading) return <Loading>Loading robots.txt…</Loading>;
 
   return (
     <div>
-      {/* Page Header */}
-      <div style={{ marginBottom: 28 }}>
-        <h1 style={{ fontSize: 26, fontWeight: 700, color: '#1E1E2E', margin: '0 0 8px 0' }}>
-          Robots.txt
-        </h1>
-        <p style={{ fontSize: 15, color: '#64748B', margin: 0 }}>
-          Control how search engine crawlers access your website.
-        </p>
-      </div>
+      <PageHead
+        title="Robots.txt"
+        sub="Control how search engine crawlers access your website."
+        actions={
+          <button type="button" className="pg-btn pg-btn-primary" onClick={saveRobotsTxt} disabled={!hasChanges || saving}>
+            {saving ? 'Saving…' : 'Save'}
+          </button>
+        }
+      />
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 280px', gap: 24, alignItems: 'start' }}>
-
-        {/* Editor Card */}
-        <div style={card}>
-          {/* Editor Header */}
-          <div style={{
-            display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-            padding: '14px 20px', background: '#F8F9FB', borderBottom: '1px solid #F0F0F5',
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#F87171' }} />
-              <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#FBBF24' }} />
-              <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#34D399' }} />
-              <span style={{ marginLeft: 8, fontSize: 12, fontWeight: 600, color: '#94A3B8', fontFamily: 'monospace' }}>
-                /robots.txt
-              </span>
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button
-                onClick={testRobotsTxt}
-                disabled={testing}
-                style={{
-                  padding: '6px 14px', fontSize: 12, fontWeight: 600,
-                  background: '#F1F5F9', border: '1px solid #E2E8F0',
-                  borderRadius: 6, cursor: testing ? 'not-allowed' : 'pointer',
-                  color: '#1E293B', opacity: testing ? 0.7 : 1,
-                }}
-              >
-                {testing ? 'Testing...' : 'Test'}
-              </button>
-              <button
-                onClick={resetToDefault}
-                style={{
-                  padding: '6px 14px', fontSize: 12, fontWeight: 600,
-                  background: '#FEE2E2', border: '1px solid #FECACA',
-                  borderRadius: 6, cursor: 'pointer', color: '#DC2626',
-                }}
-              >
-                Reset
-              </button>
-            </div>
-          </div>
-
-          {/* Textarea */}
-          <textarea
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            style={{
-              width: '100%', minHeight: 480, padding: 20,
-              fontFamily: "'Fira Code', 'Cascadia Code', 'Courier New', monospace",
-              fontSize: 13, lineHeight: 1.7,
-              border: 'none', outline: 'none', resize: 'vertical',
-              background: '#fff', color: '#1E293B',
-              boxSizing: 'border-box', display: 'block',
-            }}
-            placeholder="Enter your robots.txt content..."
-            spellCheck={false}
-          />
-
-          {/* Editor Footer */}
-          <div style={{
-            display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-            padding: '12px 20px', background: '#F8F9FB', borderTop: '1px solid #F0F0F5',
-          }}>
-            <span style={{ fontSize: 12, color: '#94A3B8' }}>
-              {content.length} chars · {content.split('\n').length} lines
-              {hasChanges && <span style={{ marginLeft: 8, color: '#F59E0B', fontWeight: 600 }}>● Unsaved changes</span>}
-            </span>
-            <button
-              onClick={saveRobotsTxt}
-              disabled={!hasChanges || saving}
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 300px', gap: 14, alignItems: 'start' }}>
+        <div>
+          <Card
+            title="/robots.txt"
+            actions={
+              <>
+                <button type="button" className="pg-btn pg-btn-sm" onClick={testRobotsTxt} disabled={testing}>
+                  {testing ? 'Testing...' : 'Test'}
+                </button>
+                <button type="button" className="pg-btn pg-btn-sm" onClick={resetToDefault}>Reset</button>
+              </>
+            }
+          >
+            {/* Borderless full-bleed editor: the card supplies the frame, so the
+                textarea drops pg-textarea's own border, padding and background. */}
+            <textarea
+              className="pg-input-mono"
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              placeholder="Enter your robots.txt content..."
+              spellCheck={false}
               style={{
-                padding: '9px 22px', fontSize: 13, fontWeight: 600,
-                background: hasChanges ? '#3B82F6' : '#CBD5E1',
-                color: '#fff', border: 'none', borderRadius: 6,
-                cursor: hasChanges ? 'pointer' : 'not-allowed',
-                display: 'inline-flex', alignItems: 'center', gap: 6,
+                display: 'block',
+                width: '100%',
+                minHeight: 480,
+                padding: 18,
+                border: 'none',
+                outline: 'none',
+                resize: 'vertical',
+                fontSize: 12.5,
+                lineHeight: 1.7,
+                background: 'transparent',
+                color: 'var(--pg-ink)',
+                boxSizing: 'border-box',
               }}
-            >
-              {saving ? '⟳ Saving...' : 'Save Changes'}
-            </button>
-          </div>
+            />
+            <div className="pg-row" style={{ padding: '10px 18px', borderTop: '1px solid var(--pg-border)', background: 'var(--pg-subtle)' }}>
+              <span className="pg-mono" style={{ fontSize: 11.5, color: 'var(--pg-light)' }}>
+                {content.length} chars · {content.split('\n').length} lines
+              </span>
+              {hasChanges && <span className="pg-pill pg-pill-amber" style={{ marginLeft: 10 }}>Unsaved changes</span>}
+              <button
+                type="button"
+                className="pg-btn pg-btn-dark pg-btn-sm"
+                style={{ marginLeft: 'auto' }}
+                onClick={saveRobotsTxt}
+                disabled={!hasChanges || saving}
+              >
+                {saving ? 'Saving…' : 'Save'}
+              </button>
+            </div>
+          </Card>
         </div>
 
-        {/* Sidebar */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-
-          {/* Analysis */}
-          <div style={sideCard}>
-            <div style={{ fontSize: 13, fontWeight: 600, color: '#1E1E2E', marginBottom: 14, paddingBottom: 12, borderBottom: '1px solid #F0F0F5' }}>
-              Analysis
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-              {[
-                { label: 'User-agents', value: stats.userAgentCount, good: stats.userAgentCount > 0 },
-                { label: 'Rules', value: stats.ruleCount, good: stats.ruleCount > 0 },
-                { label: 'Default rule (*)', value: stats.hasDefault ? 'Yes' : 'No', good: stats.hasDefault },
-                { label: 'Sitemap', value: stats.hasSitemap ? 'Yes' : 'No', good: stats.hasSitemap },
-              ].map((stat, i) => (
-                <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: i < 3 ? '1px solid #F8F9FB' : 'none' }}>
-                  <span style={{ fontSize: 12, color: '#64748B' }}>{stat.label}</span>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: stat.good ? '#16A34A' : '#DC2626' }}>
-                    {stat.value}
-                  </span>
-                </div>
-              ))}
-            </div>
+        <div>
+          <Card title="Analysis">
+            {[
+              { label: 'User-agents', value: stats.userAgentCount, good: stats.userAgentCount > 0 },
+              { label: 'Rules', value: stats.ruleCount, good: stats.ruleCount > 0 },
+              { label: 'Default rule (*)', value: stats.hasDefault ? 'Yes' : 'No', good: stats.hasDefault },
+              { label: 'Sitemap', value: stats.hasSitemap ? 'Yes' : 'No', good: stats.hasSitemap },
+            ].map((stat) => (
+              <div key={stat.label} className="pg-row" style={{ justifyContent: 'space-between', padding: '10px 18px', borderTop: '1px solid var(--pg-border)' }}>
+                <span style={{ fontSize: 12, color: 'var(--pg-muted)' }}>{stat.label}</span>
+                <span className="pg-mono" style={{ fontSize: 12, fontWeight: 700, color: stat.good ? 'var(--pg-green)' : 'var(--pg-red)' }}>
+                  {stat.value}
+                </span>
+              </div>
+            ))}
 
             {testResult && (
-              <div style={{
-                marginTop: 14, padding: '12px 14px', borderRadius: 8,
-                background: testResult.valid ? '#DCFCE7' : '#FEE2E2',
-                border: `1px solid ${testResult.valid ? '#BBF7D0' : '#FECACA'}`,
-              }}>
-                <div style={{ fontSize: 12, fontWeight: 700, color: testResult.valid ? '#15803D' : '#DC2626', marginBottom: 4 }}>
-                  {testResult.valid ? '✓ Valid' : '✗ Invalid'}
-                </div>
-                <div style={{ fontSize: 12, color: '#1E293B' }}>{testResult.message}</div>
+              <div
+                style={{
+                  margin: 14,
+                  padding: '11px 13px',
+                  borderRadius: 10,
+                  fontSize: 12,
+                  background: testResult.valid ? 'var(--pg-green-bg)' : 'var(--pg-red-bg)',
+                  color: testResult.valid ? 'var(--pg-green)' : 'var(--pg-red)',
+                }}
+              >
+                <div style={{ fontWeight: 700, marginBottom: 4 }}>{testResult.valid ? 'Valid' : 'Invalid'}</div>
+                <div>{testResult.message}</div>
               </div>
             )}
-          </div>
+          </Card>
 
-          {/* Quick Templates */}
-          <div style={sideCard}>
-            <div style={{ fontSize: 13, fontWeight: 600, color: '#1E1E2E', marginBottom: 12, paddingBottom: 12, borderBottom: '1px solid #F0F0F5' }}>
-              Quick Templates
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <Card title="Quick Templates">
+            <div className="pg-card-body pg-stack" style={{ gap: 8 }}>
               {ruleTemplates.map((template) => (
                 <button
                   key={template.name}
+                  type="button"
+                  className="pg-package"
+                  style={{ fontSize: 13, fontWeight: 700 }}
                   onClick={() => insertTemplate(template.value)}
-                  style={{
-                    padding: '9px 12px', background: '#F8F9FB',
-                    border: '1px solid #F0F0F5', borderRadius: 6,
-                    cursor: 'pointer', fontSize: 12, fontWeight: 500,
-                    color: '#1E293B', textAlign: 'left',
-                  }}
-                  onMouseEnter={e => { e.currentTarget.style.background = '#EFF6FF'; e.currentTarget.style.borderColor = '#BFDBFE'; }}
-                  onMouseLeave={e => { e.currentTarget.style.background = '#F8F9FB'; e.currentTarget.style.borderColor = '#F0F0F5'; }}
                 >
                   + {template.name}
                 </button>
               ))}
             </div>
-          </div>
+          </Card>
 
-          {/* Add Bot Rule */}
-          <div style={sideCard}>
-            <div style={{ fontSize: 13, fontWeight: 600, color: '#1E1E2E', marginBottom: 12, paddingBottom: 12, borderBottom: '1px solid #F0F0F5' }}>
-              Add Bot Rule
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+          <Card title="Add Bot Rule">
+            <div className="pg-card-body" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
               {popularBots.map((bot) => (
                 <button
                   key={bot.userAgent}
+                  type="button"
+                  className="pg-btn pg-btn-sm"
                   onClick={() => insertBotRule(bot.userAgent)}
-                  style={{
-                    padding: '7px 8px', background: '#F8F9FB',
-                    border: '1px solid #F0F0F5', borderRadius: 6,
-                    cursor: 'pointer', fontSize: 11, fontWeight: 500,
-                    color: '#1E293B', textAlign: 'center',
-                  }}
-                  onMouseEnter={e => { e.currentTarget.style.background = '#EFF6FF'; e.currentTarget.style.borderColor = '#BFDBFE'; }}
-                  onMouseLeave={e => { e.currentTarget.style.background = '#F8F9FB'; e.currentTarget.style.borderColor = '#F0F0F5'; }}
                 >
                   {bot.name}
                 </button>
               ))}
             </div>
-          </div>
+          </Card>
 
-          {/* Quick Help */}
-          <div style={sideCard}>
-            <div style={{ fontSize: 13, fontWeight: 600, color: '#1E1E2E', marginBottom: 12, paddingBottom: 12, borderBottom: '1px solid #F0F0F5' }}>
-              Quick Help
+          <Card title="Quick Help">
+            <div className="pg-card-body pg-stack" style={{ gap: 10, fontSize: 12, color: 'var(--pg-light)', lineHeight: 1.6 }}>
+              <div><strong style={{ color: 'var(--pg-ink)' }}>User-agent:</strong> The bot name (use <code className="pg-chip">*</code> for all)</div>
+              <div><strong style={{ color: 'var(--pg-ink)' }}>Disallow:</strong> Paths to block (empty = allow all)</div>
+              <div><strong style={{ color: 'var(--pg-ink)' }}>Allow:</strong> Paths to allow (overrides Disallow)</div>
+              <div><strong style={{ color: 'var(--pg-ink)' }}>Sitemap:</strong> URL to your sitemap file</div>
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 12, color: '#64748B', lineHeight: 1.6 }}>
-              <div><strong style={{ color: '#1E293B' }}>User-agent:</strong> The bot name (use <code style={{ fontFamily: 'monospace', background: '#F1F5F9', padding: '1px 5px', borderRadius: 3, fontSize: 11 }}>*</code> for all)</div>
-              <div><strong style={{ color: '#1E293B' }}>Disallow:</strong> Paths to block (empty = allow all)</div>
-              <div><strong style={{ color: '#1E293B' }}>Allow:</strong> Paths to allow (overrides Disallow)</div>
-              <div><strong style={{ color: '#1E293B' }}>Sitemap:</strong> URL to your sitemap file</div>
-            </div>
-          </div>
-
+          </Card>
         </div>
       </div>
 
-      {/* Toast */}
-      {toast.show && (
-        <div style={{
-          position: 'fixed', bottom: 24, right: 24,
-          padding: '12px 20px', borderRadius: 8,
-          boxShadow: '0 4px 16px rgba(0,0,0,0.12)',
-          display: 'flex', alignItems: 'center', gap: 10,
-          zIndex: 9999, color: '#fff', fontSize: 13, fontWeight: 500,
-          background: toast.type === 'error' ? '#EF4444' : '#22C55E',
-          animation: 'slideIn 0.3s ease',
-        }}>
-          <span>{toast.type === 'error' ? '✕' : '✓'}</span>
-          {toast.message}
-        </div>
-      )}
-
-      <style>{`
-        @keyframes slideIn {
-          from { transform: translateY(20px); opacity: 0; }
-          to { transform: translateY(0); opacity: 1; }
-        }
-      `}</style>
+      <Toast toast={toast} onDone={clearToast} />
     </div>
   );
 };
