@@ -4,15 +4,15 @@ Tags: seo, meta tags, sitemap, schema, indexnow
 Requires at least: 5.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.5.16
+Stable tag: 1.5.17
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Complete SEO toolkit: meta titles and descriptions, XML sitemap, robots.txt, schema, IndexNow and a 404 monitor. AI generation in Premium.
+Complete SEO toolkit: meta titles and descriptions, XML sitemap, robots.txt, schema and IndexNow. AI generation and redirects in Premium.
 
 == Description ==
 
-Pigeon SEO gives every post and term the metadata search engines read: titles, descriptions, focus keywords, social previews and schema, plus the site-wide plumbing — an XML sitemap, a robots.txt editor, IndexNow pings and a 404 monitor.
+Pigeon SEO gives every post and term the metadata search engines read: titles, descriptions, focus keywords, social previews and schema, plus the site-wide plumbing — an XML sitemap, a robots.txt editor and IndexNow pings.
 
 AI generation of titles, descriptions and keywords is a Premium feature; everything listed under Free features below works without an account.
 
@@ -23,7 +23,7 @@ AI generation of titles, descriptions and keywords is a Premium feature; everyth
 * XML sitemap with automatic ping on publish
 * IndexNow — instant search engine notifications (Bing, Yandex, Seznam, Naver)
 * Robots.txt editor
-* 404 error monitor
+* Optional 404 logging — records which URLs are missed, and how often
 * Site representation (organisation schema)
 * Schema.org structured data output
 * Import SEO data from Yoast SEO
@@ -65,7 +65,7 @@ No personal data about your site visitors is ever sent anywhere. Apart from Inde
 
 = Do I need an account to use this plugin? =
 
-No. Everything in the free plugin — sitemap, robots.txt, schema, IndexNow, the 404 monitor and every meta field — works without one. An account matters only for Pigeon SEO Premium, whose AI generation runs on the seopigeon.com service.
+No. Everything in the free plugin — sitemap, robots.txt, schema, IndexNow and every meta field — works without one. An account matters only for Pigeon SEO Premium, whose AI generation runs on the seopigeon.com service.
 
 = What are tokens? =
 
@@ -74,6 +74,14 @@ Tokens meter AI generation on the seopigeon.com service, which is a Premium feat
 = Does this plugin send data to external servers automatically? =
 
 This download contains no AI generation code, so it makes no such calls and needs no key. Updates come from WordPress.org like any other plugin. The one outbound call it can make is IndexNow: if you enable it in Settings, the URL of a post or page is submitted to the IndexNow API whenever you publish, update or remove it. IndexNow is off by default and can be disabled at any time.
+
+= What happens to my data if I delete the plugin? =
+
+Deleting it (not just deactivating) removes the plugin's own settings, its cached values, its scheduled clean-up job and its 404 log table.
+
+The SEO titles, descriptions, keywords and robots choices you saved on posts and terms are left in place. They are work you typed, and a plugin deleted by accident should not take them with it — reinstalling picks them straight back up. If you want a clean sweep, define SEOPIGEON_REMOVE_ALL_DATA as true in wp-config.php before you delete:
+
+`define( 'SEOPIGEON_REMOVE_ALL_DATA', true );`
 
 = Is this plugin GDPR compliant? =
 
@@ -101,6 +109,10 @@ Redirects is a Premium feature available in Pigeon SEO Premium. The free version
 4. Global SEO defaults: title template, description length and AI options
 
 == Changelog ==
+
+= 1.5.17 =
+* The readme no longer advertises a "404 monitor". The plugin logs 404s but ships no screen to read them, so it was promising something you cannot look at.
+* Deleting the plugin now clears up after it. Its settings, transients, scheduled job and 404 log table are removed; the titles, descriptions and keywords saved against your posts and terms are kept, because deleting a plugin should not quietly destroy work you typed. To remove those too, define SEOPIGEON_REMOVE_ALL_DATA as true in wp-config.php before deleting.
 
 = 1.5.16 =
 * Redirects: one call to action instead of two. The button in the page header is gone; the one at the foot of the feature list is larger and centred.
