@@ -4,7 +4,7 @@ Tags: seo, meta tags, sitemap, schema, indexnow
 Requires at least: 5.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.5.18
+Stable tag: 1.5.19
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -110,6 +110,9 @@ Redirects is a Premium feature available in Pigeon SEO Premium. The free version
 5. Settings: the XML sitemap, IndexNow and optional 404 logging
 
 == Changelog ==
+
+= 1.5.19 =
+* Fix: llms.txt never listed the sitemap index. It was included only when a sitemap.xml file existed on disk, and no such file is ever written — the sitemap is served by a rewrite rule — so the line was missing for everyone. It now follows whether the sitemap is switched on.
 
 = 1.5.18 =
 * Fix: "URLs in sitemap" always read 0. The count was taken from /sitemap.xml, which is an index — it lists post-sitemap.xml, page-sitemap.xml and the rest and contains no URL entries of its own. The sitemaps it points at are now added up.

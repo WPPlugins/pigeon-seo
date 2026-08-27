@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Pigeon SEO
  * Description: SEO plugin. Edit meta titles, descriptions, image alt text, and keywords in bulk. Includes sitemap, robots.txt, 404 monitor, and schema output.
- * Version: 1.5.18
+ * Version: 1.5.19
  * Requires at least: 5.9
  * Requires PHP: 7.4
  * Author: Clickwebstudio Technologies Inc.
@@ -76,7 +76,7 @@ add_action('admin_init', function() {
     }
 }, 5);
 
-define('SEOPIGEON_VERSION', '1.5.18');
+define('SEOPIGEON_VERSION', '1.5.19');
 define('SEOPIGEON_PREMIUM', false);
 define('SEOPIGEON_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('SEOPIGEON_PLUGIN_URL', plugin_dir_url(__FILE__));

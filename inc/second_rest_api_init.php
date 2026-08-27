@@ -6,6 +6,49 @@
 
 if (!defined('ABSPATH')) exit;
 
+if (!function_exists('seopigeon_site_has_sitemap')) {
+    /**
+     * Does this site serve a sitemap?
+     *
+     * This used to be file_exists(ABSPATH . 'sitemap.xml'), which is false on
+     * essentially every install: the sitemap is produced on the fly by a rewrite
+     * rule, no file is ever written, and ABSPATH is not always the web root. So
+     * llms.txt quietly left out the sitemap index line for everybody.
+     *
+     * Both /sitemap.xml and /sitemap_index.xml are answered by the same rewrite
+     * (see inc/init_sitemap_save_post.php), so the real question is whether the
+     * feature is switched on. A physical file still counts, for sites where
+     * something else writes one.
+     *
+     * @return bool
+     */
+    function seopigeon_site_has_sitemap() {
+        $settings = get_option('seopigeon_settings', []);
+
+        if (is_array($settings)) {
+            $enabled = $settings['enableSitemap'] ?? $settings['enable_sitemap'] ?? null;
+
+            if (null !== $enabled) {
+                return (bool) $enabled;
+            }
+        }
+
+        // Same default as the generator: on unless turned off.
+        return true;
+    }
+}
+
+if (!function_exists('seopigeon_site_has_static_sitemap_file')) {
+    /**
+     * A sitemap written to disk by something other than this plugin.
+     *
+     * @return bool
+     */
+    function seopigeon_site_has_static_sitemap_file() {
+        return file_exists(ABSPATH . 'sitemap.xml') || file_exists(ABSPATH . 'sitemap_index.xml');
+    }
+}
+
 if (!function_exists('seopigeon_count_sitemap_urls')) {
     /**
      * Counts the URLs in the site's sitemap.
@@ -946,7 +989,7 @@ if (!function_exists('seopigeon_generate_default_llms_txt')) {
         
         // Optional section with sitemap
         $content .= "## Optional\n";
-        if (file_exists(ABSPATH . 'sitemap_index.xml') || file_exists(ABSPATH . 'sitemap.xml')) {
+        if (seopigeon_site_has_sitemap() || seopigeon_site_has_static_sitemap_file()) {
             $content .= "- [Sitemap index]({$sitemap_index})\n";
         }
         $content .= "- [Sitemap]({$sitemap_url})\n";
@@ -1262,8 +1305,9 @@ if (!function_exists('seopigeon_rest_get_llms_content')) {
         }
         
         // Check for sitemap files
-        $content['has_sitemap_index'] = file_exists(ABSPATH . 'sitemap_index.xml');
-        $content['has_sitemap'] = file_exists(ABSPATH . 'sitemap.xml');
+        $has_sitemap = seopigeon_site_has_sitemap() || seopigeon_site_has_static_sitemap_file();
+        $content['has_sitemap_index'] = $has_sitemap;
+        $content['has_sitemap'] = $has_sitemap;
         
         return $content;
     }
