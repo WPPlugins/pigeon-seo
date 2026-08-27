@@ -4,7 +4,7 @@ Tags: seo, meta tags, sitemap, schema, indexnow
 Requires at least: 5.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.5.17
+Stable tag: 1.5.18
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -103,12 +103,17 @@ Redirects is a Premium feature available in Pigeon SEO Premium. The free version
 
 == Screenshots ==
 
-1. The Pigeon SEO dashboard, with quick links to the sitemap, post type defaults and redirects
+1. The Pigeon SEO dashboard, with quick links to the sitemap, post type defaults, categories and robots.txt
 2. SEO score and meta description columns on the posts list
-3. Sitemap settings: regeneration schedule and the content included
-4. Global SEO defaults: title template, description length and AI options
+3. Sitemap: its address, how many URLs it holds, what goes in it and how often it rebuilds
+4. Post type defaults: the title and description templates used when a post has none of its own
+5. Settings: the XML sitemap, IndexNow and optional 404 logging
 
 == Changelog ==
+
+= 1.5.18 =
+* Fix: "URLs in sitemap" always read 0. The count was taken from /sitemap.xml, which is an index — it lists post-sitemap.xml, page-sitemap.xml and the rest and contains no URL entries of its own. The sitemaps it points at are now added up.
+* Refreshed the screenshots: they showed an older interface, and a WordPress update notice across the top of every one.
 
 = 1.5.17 =
 * The readme no longer advertises a "404 monitor". The plugin logs 404s but ships no screen to read them, so it was promising something you cannot look at.

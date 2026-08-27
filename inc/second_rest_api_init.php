@@ -15,16 +15,58 @@ if (!function_exists('seopigeon_count_sitemap_urls')) {
      * fly by a rewrite rule, and ABSPATH is not writable — or not the web root —
      * on plenty of installs, so the file check silently reported zero.
      *
+     * /sitemap.xml is an index: it lists post-sitemap.xml, page-sitemap.xml and
+     * the rest, and contains no <url> element at all. Counting <url> in it alone
+     * therefore reported 0 on every site, however many pages were in the
+     * sitemap — so the children are followed and their counts added up.
+     *
      * @return int Number of <url> entries, or 0 when the sitemap is unreachable.
      */
     function seopigeon_count_sitemap_urls() {
-        $response = wp_remote_get(home_url('/sitemap.xml'), ['timeout' => 10]);
+        return seopigeon_count_sitemap_urls_at(home_url('/sitemap.xml'));
+    }
+}
+
+if (!function_exists('seopigeon_count_sitemap_urls_at')) {
+    /**
+     * Counts <url> entries at one sitemap address, following an index one level.
+     *
+     * @param string $url          Sitemap address.
+     * @param bool   $follow_index Whether to add up the sitemaps an index lists.
+     * @return int
+     */
+    function seopigeon_count_sitemap_urls_at($url, $follow_index = true) {
+        $response = wp_remote_get($url, ['timeout' => 10]);
 
         if (is_wp_error($response) || 200 !== (int) wp_remote_retrieve_response_code($response)) {
             return 0;
         }
 
-        return (int) preg_match_all('/<url>/', wp_remote_retrieve_body($response));
+        $body  = wp_remote_retrieve_body($response);
+        $count = (int) preg_match_all('/<url>/', $body);
+
+        if ($count || !$follow_index) {
+            return $count;
+        }
+
+        // No <url> anywhere: this is an index, so add up what it points at. The
+        // children are plain sitemaps, so they are not followed any further.
+        if (!preg_match_all('#<sitemap>.*?<loc>\s*(.*?)\s*</loc>.*?</sitemap>#s', $body, $matches)) {
+            return 0;
+        }
+
+        foreach ($matches[1] as $child) {
+            $child = html_entity_decode($child, ENT_QUOTES, 'UTF-8');
+
+            // Only follow this site's own sitemaps.
+            if (0 !== strpos($child, home_url())) {
+                continue;
+            }
+
+            $count += seopigeon_count_sitemap_urls_at($child, false);
+        }
+
+        return $count;
     }
 }
 
