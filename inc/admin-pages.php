@@ -139,10 +139,6 @@ add_action('admin_menu', function() {
     add_submenu_page(null, 'Import from Yoast', 'Import from Yoast', 'manage_options', 'seopigeon-import-yoast', 'seopigeon_render_import_yoast');
 });
 
-function seopigeon_render_audit() {
-    include SEOPIGEON_PLUGIN_DIR . 'audit.php';
-}
-
 function seopigeon_render_react() {
     $build_dir = SEOPIGEON_PLUGIN_DIR . 'react/build/';
     $has_build_files = false;
