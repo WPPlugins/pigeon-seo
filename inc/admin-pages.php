@@ -1,7 +1,7 @@
 <?php
 /**
  * Pigeon SEO Free - Admin Pages
- * Admin menu and render functions. Redirects are gated behind an upgrade prompt.
+ * Admin menu and render functions. Redirects and the other Premium screens are locked: each opens an upgrade screen.
  */
 
 if (!defined('ABSPATH')) exit;
@@ -46,7 +46,7 @@ add_filter('admin_body_class', function ($classes) {
 
     if ('' !== $page && 0 === strpos($page, 'seopigeon')) {
         $classes .= ' seopigeon-admin';
-        $classes .= in_array($page, ['seopigeon-free', 'seopigeon-redirects'], true) ? ' seopigeon-app' : '';
+        $classes .= in_array($page, array_merge(['seopigeon-free', 'seopigeon-redirects', 'seopigeon-image-optimizer'], array_keys(seopigeon_locked_screens())), true) ? ' seopigeon-app' : '';
     }
 
     return $classes;
@@ -106,6 +106,25 @@ add_action('in_admin_header', function () {
     <?php
 });
 
+/**
+ * The Premium screens besides Redirects, which Free shows locked, in the order Premium's menu lists them.
+ * Same slugs as Premium's, so upgrading does not move them.
+ *
+ * slug => [menu title, route of the upgrade screen in the app]
+ */
+function seopigeon_locked_screens() {
+    /*
+     * Premium that is installed but not licensed runs this plugin as its free features and puts its own
+     * activation screens at these slugs; it empties the list so they are not registered twice.
+     */
+    return apply_filters('seopigeon_locked_screens', [
+        'seopigeon-post-generator' => ['Posts Generator', '/post-generator'],
+        'seopigeon-image-seo'      => ['Image SEO', '/image-seo'],
+        'seopigeon-audit'          => ['SEO Audit', '/seo-audit'],
+        'seopigeon-credits'        => ['Tokens', '/tokens'],
+    ]);
+}
+
 add_action('admin_menu', function() {
     // The same mark Premium puts in the menu — a generic dashicon here made the
     // two tiers look like two unrelated plugins in the one place you always see.
@@ -130,6 +149,30 @@ add_action('admin_menu', function() {
         'seopigeon-redirects',
         'seopigeon_render_redirects_upsell'
     );
+    $locked = seopigeon_locked_screens();
+    $lock = function ($slug) use ($locked) {
+        if (!isset($locked[$slug])) {
+            return;
+        }
+        add_submenu_page(
+            'seopigeon-free',
+            $locked[$slug][0],
+            $locked[$slug][0] . ' <span class="seopigeon-pro-badge">PRO</span>',
+            'manage_options',
+            $slug,
+            'seopigeon_render_locked_upsell'
+        );
+    };
+    $lock('seopigeon-post-generator');
+    /*
+     * Image Optimizer is part of Free: WebP conversion runs on the site, and so does everything
+     * it needs, up to the daily limit (inc/image-optimizer-limit.php). Same menu slug as Premium's,
+     * so upgrading does not move it.
+     */
+    add_submenu_page('seopigeon-free', 'Image Optimizer', 'Image Optimizer', 'manage_options', 'seopigeon-image-optimizer', 'seopigeon_render_image_optimizer');
+    $lock('seopigeon-image-seo');
+    $lock('seopigeon-audit');
+    $lock('seopigeon-credits');
     /*
      * Registered without a parent: the screen still answers at
      * ?page=seopigeon-import-yoast, and is linked from the Dashboard, but it does not
@@ -186,11 +229,37 @@ function seopigeon_render_robots_txt() {
  * Premium was the one page without the plugin's sidebar. Premium maps this
  * same menu entry onto its React route; so does this.
  */
+function seopigeon_render_image_optimizer() {
+    ?>
+    <script>
+        // HashRouter reads this on mount, so the page opens where the menu says.
+        window.location.hash = '/image-optimizer';
+    </script>
+    <?php
+    seopigeon_render_react();
+}
+
 function seopigeon_render_redirects_upsell() {
     ?>
     <script>
         // HashRouter reads this on mount, so the page opens where the menu says.
         window.location.hash = '/redirects';
+    </script>
+    <?php
+    seopigeon_render_react();
+}
+
+/**
+ * The other locked Premium screens: each opens the same upgrade screen Redirects does, at its own
+ * route in the app, so the page is the plugin's page rather than a bare wp-admin panel.
+ */
+function seopigeon_render_locked_upsell() {
+    $page   = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+    $screen = seopigeon_locked_screens()[$page] ?? null;
+    ?>
+    <script>
+        // HashRouter reads this on mount, so the page opens where the menu says.
+        window.location.hash = <?php echo wp_json_encode($screen ? $screen[1] : '/'); ?>;
     </script>
     <?php
     seopigeon_render_react();

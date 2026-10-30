@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Pigeon SEO
  * Description: SEO plugin. Edit meta titles, descriptions, image alt text, and keywords in bulk. Includes sitemap, robots.txt, 404 monitor, and schema output.
- * Version: 1.5.20
+ * Version: 1.5.22
  * Requires at least: 5.9
  * Requires PHP: 7.4
  * Author: Clickwebstudio Technologies Inc.
@@ -76,7 +76,7 @@ add_action('admin_init', function() {
     }
 }, 5);
 
-define('SEOPIGEON_VERSION', '1.5.20');
+define('SEOPIGEON_VERSION', '1.5.22');
 define('SEOPIGEON_PREMIUM', false);
 define('SEOPIGEON_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('SEOPIGEON_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -101,9 +101,16 @@ add_action('plugins_loaded', function() {
 });
 
 register_activation_hook(__FILE__, 'seopigeon_activate_free');
-function seopigeon_activate_free() {
-    seopigeon_create_404_table();
-    flush_rewrite_rules();
+/*
+ * Conditional on purpose. PHP declares an unconditional top-level function when the file is compiled,
+ * before the guard at the top can return, so with this plugin and Premium both active the copy of this
+ * file that an unlicensed Premium loads from free-mode/ declared it a second time and fataled.
+ */
+if (!function_exists('seopigeon_activate_free')) {
+    function seopigeon_activate_free() {
+        seopigeon_create_404_table();
+        flush_rewrite_rules();
+    }
 }
 
 // CORS: ensure X-WP-Nonce is allowed for seopigeon REST API
@@ -141,6 +148,9 @@ require_once SEOPIGEON_PLUGIN_DIR . 'inc/wp_head_schema.php';
 require_once SEOPIGEON_PLUGIN_DIR . 'inc/media_columns_bulk_actions.php';
 require_once SEOPIGEON_PLUGIN_DIR . 'inc/meta_description_columns.php';
 require_once SEOPIGEON_PLUGIN_DIR . 'inc/seo_score_columns.php';
+require_once SEOPIGEON_PLUGIN_DIR . 'inc/image-optimizer.php';
+// Free's daily limit on it; Premium has the same engine and none of this.
+require_once SEOPIGEON_PLUGIN_DIR . 'inc/image-optimizer-limit.php';
 
 // 404 (no Redirects in Free — handled by upgrade prompt in admin-pages.php)
 require_once SEOPIGEON_PLUGIN_DIR . 'inc/404_table_template_redirect.php';

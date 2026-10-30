@@ -42,6 +42,8 @@ add_action('admin_enqueue_scripts', function() {
         'restUrl'   => rest_url('seopigeon/v1/'),
         'nonce'     => wp_create_nonce('wp_rest'),
         'ajaxUrl'   => admin_url('admin-ajax.php'),
+        // The Image Optimizer's single-image convert is an admin-ajax call with its own nonce.
+        'ajaxNonce' => wp_create_nonce('seopigeon_nonce'),
         'userId'    => (int) get_current_user_id(),
         'pluginUrl' => SEOPIGEON_PLUGIN_URL,
     ];

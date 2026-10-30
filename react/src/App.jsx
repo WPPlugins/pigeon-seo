@@ -2,6 +2,8 @@ import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import Redirects from './components/Redirects';
+import ImageOptimizer from './components/ImageOptimizer';
+import { PostsGenerator, ImageSeo, SeoAudit, Tokens } from './components/LockedScreens';
 import Dashboard from './components/Dashboard';
 import Sitemap from './components/Sitemap';
 import PostTypes from './components/PostTypes';
@@ -30,6 +32,11 @@ function App() {
   return (
     <Routes>
       <Route path="/redirects" element={<StandalonePage><Redirects /></StandalonePage>} />
+      <Route path="/post-generator" element={<StandalonePage><PostsGenerator /></StandalonePage>} />
+      <Route path="/image-optimizer" element={<StandalonePage><ImageOptimizer /></StandalonePage>} />
+      <Route path="/image-seo" element={<StandalonePage><ImageSeo /></StandalonePage>} />
+      <Route path="/seo-audit" element={<StandalonePage><SeoAudit /></StandalonePage>} />
+      <Route path="/tokens" element={<StandalonePage><Tokens /></StandalonePage>} />
       <Route path="/*" element={
         <Layout>
           <Routes>

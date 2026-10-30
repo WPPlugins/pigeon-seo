@@ -4,7 +4,7 @@ Tags: seo, meta tags, sitemap, schema, indexnow
 Requires at least: 5.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.5.20
+Stable tag: 1.5.22
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,7 +14,7 @@ Complete SEO toolkit: meta titles and descriptions, XML sitemap, robots.txt, sch
 
 Pigeon SEO gives every post and term the metadata search engines read: titles, descriptions, focus keywords, social previews and schema, plus the site-wide plumbing — an XML sitemap, a robots.txt editor and IndexNow pings.
 
-AI generation of titles, descriptions and keywords is a Premium feature; everything listed under Free features below works without an account.
+AI generation of titles, descriptions and keywords is a [Premium](https://seopigeon.com/pricing) feature (compare Free and Premium below); everything listed under Free features below works without an account.
 
 **Free features include:**
 
@@ -25,18 +25,46 @@ AI generation of titles, descriptions and keywords is a Premium feature; everyth
 * Robots.txt editor
 * Optional 404 logging — records which URLs are missed, and how often
 * Site representation (organisation schema)
+* Image Optimizer — converts your JPEG and PNG images to WebP when you upload them and in bulk, and serves the WebP version to browsers that support it. It runs entirely on your site: no account, no service, nothing is sent anywhere. Free converts up to 5 images a day; Pigeon SEO Premium has no daily limit.
 * Schema.org structured data output
 * Import SEO data from Yoast SEO
 * Post type and taxonomy SEO settings
 * SEO score column in post lists
 
-**Premium features (Pigeon SEO Premium):**
+= Free vs Premium =
 
-* AI-generated meta titles, descriptions and focus keywords, one at a time or in bulk — generation runs on the seopigeon.com service, so there is no AI provider key to obtain or enter
-* Unlimited redirects manager (301 / 302)
-* CSV import / export of redirects
-* Import redirects from Yoast SEO
-* Priority support
+Pigeon SEO Premium is a separate plugin that includes everything in the free one and adds AI generation, bulk tools and redirects. AI generation runs on the seopigeon.com service, so there is no AI provider key to obtain or enter.
+
+| Feature | Free | Premium |
+|---|:---:|:---:|
+| **SEO essentials** | | |
+| Meta titles, descriptions and focus keywords | ✓ | ✓ |
+| Live Google preview and social previews (Open Graph, X) | ✓ | ✓ |
+| SEO score and content analysis | ✓ | ✓ |
+| XML sitemap and IndexNow | ✓ | ✓ |
+| Robots.txt editor and llms.txt | ✓ | ✓ |
+| Schema.org structured data, including WooCommerce products | ✓ | ✓ |
+| Internal-link suggestions in the editor | ✓ | ✓ |
+| Import SEO data from Yoast SEO | ✓ | ✓ |
+| **Images** | | |
+| Image Optimizer (WebP conversion) | 5 a day | Unlimited |
+| Image SEO: image sitemap, alt text fallback, filename audit | – | ✓ |
+| **AI generation** | | |
+| AI titles, descriptions and keywords | – | ✓ |
+| AI alt text for images | – | ✓ |
+| Bulk AI generation | – | ✓ |
+| Posts Generator | – | ✓ |
+| Bundled AI tokens | – | ✓ |
+| **Site tools** | | |
+| SEO Audit | – | ✓ |
+| Redirects manager (301 / 302) | – | ✓ |
+| Redirects: CSV import / export, Yoast import | – | ✓ |
+| WooCommerce gallery image SEO | – | ✓ |
+| **Support** | | |
+| Community support | ✓ | ✓ |
+| Priority support | – | ✓ |
+
+[See Pigeon SEO Premium and its pricing](https://seopigeon.com/pricing)
 
 = External Services =
 
@@ -101,6 +129,10 @@ No. There is nowhere to enter one. AI generation belongs to Pigeon SEO Premium a
 
 Redirects is a Premium feature available in Pigeon SEO Premium. The free version includes a clear upgrade path.
 
+= Is there a limit on the Image Optimizer? =
+
+Yes: this plugin converts up to 5 images a day. One image counts as one, thumbnails included, and new uploads converted automatically count too. The count starts again at midnight in your site's timezone. Pigeon SEO Premium has no daily limit.
+
 == Screenshots ==
 
 1. The Pigeon SEO dashboard, with quick links to the sitemap, post type defaults, categories and robots.txt
@@ -110,6 +142,14 @@ Redirects is a Premium feature available in Pigeon SEO Premium. The free version
 5. Settings: the XML sitemap, IndexNow and optional 404 logging
 
 == Changelog ==
+
+= 1.5.22 =
+* Image Optimizer: Free converts up to 5 images a day, per site, counted from midnight in your site's timezone. The limit applies to every way an image gets converted: the Convert button, Convert All, and automatic conversion of new uploads. A bulk run is cut to what is left today and stops when the day's images are used; the screen shows how many are left and when you can convert again. Pigeon SEO Premium has no daily limit.
+* Posts Generator, Image SEO, SEO Audit and Tokens are listed in the menu, locked like Redirects: each opens a page that says what Premium adds. None of them runs in this plugin.
+
+= 1.5.21 =
+* New: the description now compares Free and Premium side by side, with a link to Premium.
+* New: Image Optimizer. WebP conversion of new uploads and of your existing library in bulk, with a quality setting and a choice of how WebP is served (server rewrite rules or <picture> tags). It runs entirely on your site. Find it under Pigeon SEO → Image Optimizer.
 
 = 1.5.20 =
 * Removed the SEO audit's REST endpoints (/audit and /audit/quick-fix) and the unused audit template. The SEO audit is part of Pigeon SEO Premium; the free plugin contained the code for it but never showed it.

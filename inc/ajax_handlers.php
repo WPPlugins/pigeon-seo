@@ -88,10 +88,16 @@ add_action('admin_enqueue_scripts', function($hook) {
     if (!$screen) return;
     
     // Load React app on Pigeon SEO pages
-    // seopigeon-redirects is the same app at another route, so it loads the same bundle.
-    $is_app_screen = strpos($hook, 'seopigeon-free') !== false
-        || strpos($hook, 'seopigeon-redirects') !== false
-        || ($screen && (strpos($screen->id, 'seopigeon-free') !== false || strpos($screen->id, 'seopigeon-redirects') !== false));
+    // seopigeon-redirects and seopigeon-image-optimizer are the same app at other routes, so they load the same bundle.
+    // The locked Premium screens are the same app too, at routes of their own.
+    $app_pages = array_merge(['seopigeon-free', 'seopigeon-redirects', 'seopigeon-image-optimizer'], array_keys(seopigeon_locked_screens()));
+    $is_app_screen = false;
+    foreach ($app_pages as $app_page) {
+        if (strpos($hook, $app_page) !== false || strpos($screen->id, $app_page) !== false) {
+            $is_app_screen = true;
+            break;
+        }
+    }
 
     if ($is_app_screen) {
         $build_dir = SEOPIGEON_PLUGIN_DIR . 'react/build/';
@@ -175,6 +181,8 @@ add_action('admin_enqueue_scripts', function($hook) {
                 'restUrl' => rest_url('seopigeon/v1/'),
                 'nonce' => wp_create_nonce('wp_rest'),
                 'ajaxUrl' => admin_url('admin-ajax.php'),
+                // The Image Optimizer's single-image convert is an admin-ajax call with its own nonce.
+                'ajaxNonce' => wp_create_nonce('seopigeon_nonce'),
                 'pluginUrl' => SEOPIGEON_PLUGIN_URL,
             ]);
         }
