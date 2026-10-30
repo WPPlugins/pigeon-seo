@@ -4,7 +4,7 @@ Tags: seo, meta tags, sitemap, schema, indexnow
 Requires at least: 5.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.5.23
+Stable tag: 1.5.24
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -35,39 +35,45 @@ AI generation of titles, descriptions and keywords is a [Premium](https://seopig
 
 Pigeon SEO Premium is a separate plugin that includes everything in the free one and adds AI generation, bulk tools and redirects. AI generation runs on the seopigeon.com service, so there is no AI provider key to obtain or enter.
 
-    Feature                                        Free     Premium
-    ---------------------------------------------  -------  ---------
-
-    SEO ESSENTIALS
-    Meta titles, descriptions, focus keywords      Yes      Yes
-    Live Google preview and social previews        Yes      Yes
-    SEO score and content analysis                 Yes      Yes
-    XML sitemap and IndexNow                       Yes      Yes
-    Robots.txt editor and llms.txt                 Yes      Yes
-    Schema.org structured data, incl. WooCommerce  Yes      Yes
-    Internal-link suggestions in the editor        Yes      Yes
-    Import SEO data from Yoast SEO                 Yes      Yes
-
-    IMAGES
-    Image Optimizer (WebP conversion)              5 a day  Unlimited
-    Image SEO (image sitemap, alt text fallback)   -        Yes
-
-    AI GENERATION
-    AI titles, descriptions and keywords           -        Yes
-    AI alt text for images                         -        Yes
-    Bulk AI generation                             -        Yes
-    Posts Generator                                -        Yes
-    Bundled AI tokens                              -        Yes
-
-    SITE TOOLS
-    SEO Audit                                      -        Yes
-    Redirects manager (301 / 302)                  -        Yes
-    Redirects: CSV import / export, Yoast import   -        Yes
-    WooCommerce gallery image SEO                  -        Yes
-
-    SUPPORT
-    Community support                              Yes      Yes
-    Priority support                               -        Yes
+    ┌────────────────────────────────────────┬───────────┬───────────┐
+    │ Feature                                │    Free   │  Premium  │
+    ╞════════════════════════════════════════╧═══════════╧═══════════╡
+    │ SEO ESSENTIALS                                                 │
+    ├────────────────────────────────────────┬───────────┬───────────┤
+    │ Meta titles, descriptions, keywords    │    Yes    │    Yes    │
+    │ Google and social previews             │    Yes    │    Yes    │
+    │ SEO score and content analysis         │    Yes    │    Yes    │
+    │ XML sitemap and IndexNow               │    Yes    │    Yes    │
+    │ Robots.txt editor and llms.txt         │    Yes    │    Yes    │
+    │ Schema.org data, WooCommerce products  │    Yes    │    Yes    │
+    │ Internal-link suggestions              │    Yes    │    Yes    │
+    │ Import from Yoast SEO                  │    Yes    │    Yes    │
+    ├────────────────────────────────────────┴───────────┴───────────┤
+    │ IMAGES                                                         │
+    ├────────────────────────────────────────┬───────────┬───────────┤
+    │ Image Optimizer (WebP)                 │  5 a day  │ Unlimited │
+    │ Image SEO (sitemap, alt text fallback) │     No    │    Yes    │
+    ├────────────────────────────────────────┴───────────┴───────────┤
+    │ AI GENERATION                                                  │
+    ├────────────────────────────────────────┬───────────┬───────────┤
+    │ AI titles, descriptions, keywords      │     No    │    Yes    │
+    │ AI alt text for images                 │     No    │    Yes    │
+    │ Bulk AI generation                     │     No    │    Yes    │
+    │ Posts Generator                        │     No    │    Yes    │
+    │ Bundled AI tokens                      │     No    │    Yes    │
+    ├────────────────────────────────────────┴───────────┴───────────┤
+    │ SITE TOOLS                                                     │
+    ├────────────────────────────────────────┬───────────┬───────────┤
+    │ SEO Audit                              │     No    │    Yes    │
+    │ Redirects manager (301 / 302)          │     No    │    Yes    │
+    │ Redirects: CSV and Yoast import        │     No    │    Yes    │
+    │ WooCommerce gallery image SEO          │     No    │    Yes    │
+    ├────────────────────────────────────────┴───────────┴───────────┤
+    │ SUPPORT                                                        │
+    ├────────────────────────────────────────┬───────────┬───────────┤
+    │ Community support                      │    Yes    │    Yes    │
+    │ Priority support                       │     No    │    Yes    │
+    └────────────────────────────────────────┴───────────┴───────────┘
 
 [See Pigeon SEO Premium and its pricing](https://seopigeon.com/pricing)
 
@@ -147,6 +153,9 @@ Yes: this plugin converts up to 5 images a day. One image counts as one, thumbna
 5. Settings: the XML sitemap, IndexNow and optional 404 logging
 
 == Changelog ==
+
+= 1.5.24 =
+* The Free vs Premium comparison in the description is a bordered table now, with a bar for each area and Yes / No in centred columns.
 
 = 1.5.23 =
 * Fix: the Free vs Premium comparison in the description showed as a run of broken lines on the plugin page, because wordpress.org does not render table markup. It is a plain aligned table now.
