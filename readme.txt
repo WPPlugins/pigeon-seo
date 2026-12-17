@@ -1,79 +1,60 @@
-=== Pigeon SEO ===
+=== Pigeon SEO – Lightweight SEO, Schema, Sitemap & IndexNow ===
 Contributors: clickwebstudio
-Tags: seo, meta tags, sitemap, schema, indexnow
+Tags: seo, schema, sitemap, indexnow, meta
 Requires at least: 5.9
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.5.24
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Complete SEO toolkit: meta titles and descriptions, XML sitemap, robots.txt, schema and IndexNow. AI generation and redirects in Premium.
+Lightweight WordPress SEO plugin: meta titles, schema, XML sitemap, IndexNow, robots.txt and WebP image optimizer. Imports from Yoast SEO.
 
 == Description ==
 
-Pigeon SEO gives every post and term the metadata search engines read: titles, descriptions, focus keywords, social previews and schema, plus the site-wide plumbing — an XML sitemap, a robots.txt editor and IndexNow pings.
+**Pigeon SEO is a lightweight WordPress SEO plugin.** It gives every post, page and term the metadata search engines read — meta titles, meta descriptions, focus keywords, social previews and schema markup — plus the site-wide plumbing: an XML sitemap, a robots.txt editor, an llms.txt file and IndexNow pings. It adds no JavaScript to your front end, so it does not slow your pages down.
 
-AI generation of titles, descriptions and keywords is a [Premium](https://seopigeon.com/pricing) feature (compare Free and Premium below); everything listed under Free features below works without an account.
+Everything below works without an account, a licence key or an AI provider key. Switching from Yoast SEO takes one import.
 
-**Free features include:**
+= Meta titles, descriptions and previews =
 
-* Meta title, description and focus keyword editing, with a live Google preview
+* Edit the meta title, meta description and focus keyword for every post, page and term, with a live Google search preview
 * Social previews for Facebook / Open Graph and X
+* Title and description templates per post type and taxonomy, used whenever a post has none of its own
+* SEO score and content analysis in the editor, and an SEO score column in your post lists
+* Internal-link suggestions while you write
+
+= Schema markup (structured data) =
+
+* Schema.org JSON-LD output for posts, pages and WooCommerce products
+* Site representation: tell search engines whether the site is an organisation or a person
+* Breadcrumb schema
+
+= XML sitemap, IndexNow and robots.txt =
+
 * XML sitemap with automatic ping on publish
-* IndexNow — instant search engine notifications (Bing, Yandex, Seznam, Naver)
-* Robots.txt editor
-* Optional 404 logging — records which URLs are missed, and how often
-* Site representation (organisation schema)
-* Image Optimizer — converts your JPEG and PNG images to WebP when you upload them and in bulk, and serves the WebP version to browsers that support it. It runs entirely on your site: no account, no service, nothing is sent anywhere. Free converts up to 5 images a day; Pigeon SEO Premium has no daily limit.
-* Schema.org structured data output
-* Import SEO data from Yoast SEO
-* Post type and taxonomy SEO settings
-* SEO score column in post lists
+* IndexNow: tells Bing, Yandex, Seznam and Naver when you publish, update or remove a page, so they recrawl it sooner (off until you switch it on)
+* robots.txt editor
+* llms.txt, a plain-text guide to your site for AI crawlers
+* Optional 404 logging: records which URLs are missed, and how often
+
+= Image optimizer (WebP) =
+
+Converts your JPEG and PNG images to WebP when you upload them and in bulk, and serves the WebP version to browsers that support it. It runs entirely on your site: no account, no service, nothing is sent anywhere. Free converts up to 5 images a day; Pigeon SEO Premium has no daily limit.
+
+= Import from Yoast SEO =
+
+Bring your existing titles, descriptions and focus keywords across in one pass, then deactivate the old plugin.
+
+AI generation of titles, descriptions and keywords, redirects and an SEO audit are [Premium](https://seopigeon.com/pricing) features; compare Free and Premium below.
 
 = Free vs Premium =
 
 Pigeon SEO Premium is a separate plugin that includes everything in the free one and adds AI generation, bulk tools and redirects. AI generation runs on the seopigeon.com service, so there is no AI provider key to obtain or enter.
 
-    ┌────────────────────────────────────────┬───────────┬───────────┐
-    │ Feature                                │    Free   │  Premium  │
-    ╞════════════════════════════════════════╧═══════════╧═══════════╡
-    │ SEO ESSENTIALS                                                 │
-    ├────────────────────────────────────────┬───────────┬───────────┤
-    │ Meta titles, descriptions, keywords    │    Yes    │    Yes    │
-    │ Google and social previews             │    Yes    │    Yes    │
-    │ SEO score and content analysis         │    Yes    │    Yes    │
-    │ XML sitemap and IndexNow               │    Yes    │    Yes    │
-    │ Robots.txt editor and llms.txt         │    Yes    │    Yes    │
-    │ Schema.org data, WooCommerce products  │    Yes    │    Yes    │
-    │ Internal-link suggestions              │    Yes    │    Yes    │
-    │ Import from Yoast SEO                  │    Yes    │    Yes    │
-    ├────────────────────────────────────────┴───────────┴───────────┤
-    │ IMAGES                                                         │
-    ├────────────────────────────────────────┬───────────┬───────────┤
-    │ Image Optimizer (WebP)                 │  5 a day  │ Unlimited │
-    │ Image SEO (sitemap, alt text fallback) │     No    │    Yes    │
-    ├────────────────────────────────────────┴───────────┴───────────┤
-    │ AI GENERATION                                                  │
-    ├────────────────────────────────────────┬───────────┬───────────┤
-    │ AI titles, descriptions, keywords      │     No    │    Yes    │
-    │ AI alt text for images                 │     No    │    Yes    │
-    │ Bulk AI generation                     │     No    │    Yes    │
-    │ Posts Generator                        │     No    │    Yes    │
-    │ Bundled AI tokens                      │     No    │    Yes    │
-    ├────────────────────────────────────────┴───────────┴───────────┤
-    │ SITE TOOLS                                                     │
-    ├────────────────────────────────────────┬───────────┬───────────┤
-    │ SEO Audit                              │     No    │    Yes    │
-    │ Redirects manager (301 / 302)          │     No    │    Yes    │
-    │ Redirects: CSV and Yoast import        │     No    │    Yes    │
-    │ WooCommerce gallery image SEO          │     No    │    Yes    │
-    ├────────────────────────────────────────┴───────────┴───────────┤
-    │ SUPPORT                                                        │
-    ├────────────────────────────────────────┬───────────┬───────────┤
-    │ Community support                      │    Yes    │    Yes    │
-    │ Priority support                       │     No    │    Yes    │
-    └────────────────────────────────────────┴───────────┴───────────┘
+![Pigeon SEO Free vs Premium: the free plugin has every SEO essential (meta, previews, sitemap, IndexNow, robots.txt, llms.txt, schema, Yoast import) and 5 WebP conversions a day. Premium adds unlimited WebP, Image SEO, AI generation, SEO Audit, redirects and priority support.](https://ps.w.org/pigeon-seo/assets/comparison-free-vs-premium.png)
+
+In short: everything under SEO essentials is in both plugins. Premium adds unlimited WebP conversion, Image SEO, AI generation (titles, descriptions, keywords, alt text, bulk and a posts generator), an SEO Audit, a redirects manager and priority support.
 
 [See Pigeon SEO Premium and its pricing](https://seopigeon.com/pricing)
 
@@ -105,6 +86,26 @@ No personal data about your site visitors is ever sent anywhere. Apart from Inde
 = Do I need an account to use this plugin? =
 
 No. Everything in the free plugin — sitemap, robots.txt, schema, IndexNow and every meta field — works without one. An account matters only for Pigeon SEO Premium, whose AI generation runs on the seopigeon.com service.
+
+= Does Pigeon SEO slow my site down? =
+
+It adds no JavaScript to your front end. On the pages your visitors load, it prints your meta tags and schema as plain HTML in the page head. Its scripts and styles load only in the WordPress admin and the editor.
+
+= Can I import my SEO data from Yoast SEO? =
+
+Yes. Open the import screen from the Pigeon SEO dashboard and it copies your Yoast SEO titles, meta descriptions and focus keywords across, plus canonical and robots choices. Your Yoast data is left where it was, so you can compare before you deactivate it.
+
+= Which search engines does IndexNow notify? =
+
+Bing, Yandex, Seznam and Naver, through the shared IndexNow API. Google does not take part in IndexNow, so keep the XML sitemap submitted in Google Search Console as well. IndexNow is off until you enable it in Settings.
+
+= What is llms.txt? =
+
+A plain-text file at /llms.txt that describes your site and links to its main pages, for AI crawlers that look for one. Pigeon SEO generates it and lets you edit it. Nothing guarantees any AI service will read it.
+
+= Does it add schema markup? =
+
+Yes: Schema.org JSON-LD for your site (as an organisation or a person), breadcrumbs, posts and pages, and WooCommerce products.
 
 = What are tokens? =
 
@@ -146,11 +147,15 @@ Yes: this plugin converts up to 5 images a day. One image counts as one, thumbna
 
 == Screenshots ==
 
-1. The Pigeon SEO dashboard, with quick links to the sitemap, post type defaults, categories and robots.txt
-2. SEO score and meta description columns on the posts list
-3. Sitemap: its address, how many URLs it holds, what goes in it and how often it rebuilds
-4. Post type defaults: the title and description templates used when a post has none of its own
-5. Settings: the XML sitemap, IndexNow and optional 404 logging
+1. The Pigeon SEO dashboard: quick links to the XML sitemap, meta title defaults, categories and robots.txt
+2. SEO score and meta description columns on the posts list, so weak pages stand out
+3. XML sitemap: its address, how many URLs it holds, what goes in it and how often it rebuilds
+4. Meta title and description templates per post type, used when a post has none of its own
+5. Settings: XML sitemap, IndexNow instant indexing and optional 404 logging
+6. The SEO panel in the post editor: live Google preview, focus keyword, SEO title and meta description with length checks
+7. Image Optimizer: convert JPEG and PNG images to WebP, with a daily counter and a choice of how WebP is served
+8. Site representation: schema markup that tells search engines whether your site is an organization or a person
+9. robots.txt editor with a rule analysis, quick templates and a bot rule picker
 
 == Changelog ==
 

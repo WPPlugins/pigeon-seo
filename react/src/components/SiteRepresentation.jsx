@@ -224,7 +224,7 @@ const SiteRepresentation = () => {
                     type="text"
                     value={schema.name}
                     onChange={e => updateField('name', e.target.value)}
-                    placeholder={isPerson ? 'e.g., Jane Smith' : 'e.g., Westview Manufacturing'}
+                    placeholder={isPerson ? 'e.g., Jane Smith' : 'e.g., Acme Manufacturing'}
                   />
                 </Field>
                 <Field label="Alternate name" note="Acronyms or shorter version of the name.">
@@ -233,7 +233,7 @@ const SiteRepresentation = () => {
                     type="text"
                     value={schema.alternateName}
                     onChange={e => updateField('alternateName', e.target.value)}
-                    placeholder="e.g., Westview Org"
+                    placeholder="e.g., Acme"
                   />
                 </Field>
               </div>
@@ -367,7 +367,7 @@ const SiteRepresentation = () => {
                     type="text"
                     value={schema.legalName}
                     onChange={e => updateField('legalName', e.target.value)}
-                    placeholder="e.g., Westview Manufacturing Inc."
+                    placeholder="e.g., Acme Manufacturing Inc."
                   />
                 </Field>
                 <Field label="Founding date">
