@@ -132,11 +132,15 @@ class SEOPigeon_Meta_Frontend {
             $term = get_queried_object();
             if ($term) {
                 $title       = $term->name . ' - ' . $site_name;
-                $description = $term->description ?: $description;
+                // Saved description, else the taxonomy template, else the term's own, else the tagline.
                 $tax_title = get_term_meta($term->term_id, '_seopigeon_title', true);
                 $tax_desc  = get_term_meta($term->term_id, '_seopigeon_description', true);
                 if ($tax_title) $title = $tax_title;
-                if ($tax_desc) $description = $tax_desc;
+                if (!$tax_desc && class_exists('SEOPigeon_Taxonomy_Settings')) {
+                    $settings = SEOPigeon_Taxonomy_Settings::get_settings($term->taxonomy);
+                    $tax_desc = SEOPigeon_Taxonomy_Settings::replace_variables($settings['metaDescription'], $term);
+                }
+                $description = wp_strip_all_tags($tax_desc ?: $term->description ?: $description, true);
             }
         } elseif (is_post_type_archive()) {
             $pto = get_post_type_object(get_query_var('post_type'));

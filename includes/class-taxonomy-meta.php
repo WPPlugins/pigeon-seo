@@ -198,11 +198,6 @@ class SEOPigeon_Taxonomy_Meta {
             return;
         }
 
-        // Check if taxonomy is enabled
-        if (!SEOPigeon_Settings::is_taxonomy_indexed($taxonomy)) {
-            return;
-        }
-        
         // Save all fields
         $fields = [
             'title' => ['key' => 'seopigeon_title', 'sanitize' => 'sanitize_text_field'],

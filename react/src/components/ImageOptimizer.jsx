@@ -8,6 +8,30 @@ const formatBytes = (bytes) => {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
 };
 
+// Says so when the chosen delivery method is not what visitors are getting.
+const DeliveryNotice = ({ delivery }) => {
+  if (!delivery) return null;
+  const { status, nginx, effective, nginx_rule: rule } = delivery;
+
+  let message = '';
+  if (nginx && effective === 'picture' && status !== 'webp') {
+    message = 'This site runs on nginx, which ignores .htaccess, so WebP is delivered with <picture> tags. '
+      + 'To have the server deliver it instead (CSS backgrounds included), add this rule, reload nginx, choose Server rewrite and save.';
+  } else if (effective === 'htaccess' && status === 'original') {
+    message = 'A test request for a converted image returned the original, not WebP. Choose <picture> Tag, or check your server rewrite rules.';
+  }
+  if (!message) return null;
+
+  return (
+    <div role="alert" style={{ marginTop: 12, padding: 16, borderRadius: 8, background: 'var(--pg-amber-bg)', border: '1px solid var(--pg-amber-mid)', fontSize: 12, color: 'var(--pg-secondary)' }}>
+      {message}
+      {rule && (
+        <pre style={{ margin: '10px 0 0', padding: 12, borderRadius: 6, background: '#fff', overflowX: 'auto', fontSize: 11 }}>{rule}</pre>
+      )}
+    </div>
+  );
+};
+
 const ImageOptimizer = () => {
   const restUrl = window.seopigeonData?.restUrl || '/wp-json/seopigeon/v1/';
   const ajaxUrl = window.seopigeonData?.ajaxUrl || '/wp-admin/admin-ajax.php';
@@ -36,6 +60,9 @@ const ImageOptimizer = () => {
   const [bulkNotice, setBulkNotice] = useState('');
   const bulkPollRef = useRef(null);
 
+  // What the server really does with a converted image; null until checked.
+  const [delivery, setDelivery] = useState(null);
+
   // Toast
   const [toast, setToast] = useState({ show: false, message: '', type: 'success' });
 
@@ -52,6 +79,13 @@ const ImageOptimizer = () => {
       if (res.ok) setSettings(await res.json());
     } catch (e) { console.error(e); }
     setSettingsLoading(false);
+  };
+
+  const loadDelivery = async () => {
+    try {
+      const res = await fetch(`${restUrl}image-optimizer/delivery-check`, { headers });
+      if (res.ok) setDelivery(await res.json());
+    } catch (e) { console.error(e); }
   };
 
   const loadStats = async () => {
@@ -114,6 +148,7 @@ const ImageOptimizer = () => {
   useEffect(() => {
     loadSettings();
     loadStats();
+    loadDelivery();
     fetch(`${restUrl}image-optimizer/bulk-job`, { headers })
       .then(r => r.ok ? r.json() : null)
       .then(job => {
@@ -141,6 +176,7 @@ const ImageOptimizer = () => {
       if (res.ok) {
         setSettings(await res.json());
         showToast('Settings saved');
+        loadDelivery();
       } else {
         showToast('Error saving settings', 'error');
       }
@@ -430,8 +466,8 @@ const ImageOptimizer = () => {
             <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--pg-secondary)', marginBottom: 8 }}>Delivery Method</div>
             <div style={{ display: 'flex', gap: 12 }}>
               {[
-                { value: 'htaccess', label: '.htaccess Rewrite', desc: 'Serve WebP automatically via server rewrite rules (recommended)' },
-                { value: 'picture', label: '<picture> Tag', desc: 'Wrap images in <picture> tags in post content' },
+                { value: 'htaccess', label: 'Server rewrite', desc: 'The server swaps in the WebP file. Automatic on Apache; nginx needs a rule added (recommended)' },
+                { value: 'picture', label: '<picture> Tag', desc: 'Wrap uploaded images in <picture> tags on every page' },
               ].map(opt => (
                 <label key={opt.value} style={{
                   flex: 1, padding: 16, border: `2px solid ${settings.delivery_method === opt.value ? 'var(--pg-brand)' : 'var(--pg-border-input)'}`,
@@ -452,6 +488,7 @@ const ImageOptimizer = () => {
                 </label>
               ))}
             </div>
+            <DeliveryNotice delivery={delivery} />
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end' }}>

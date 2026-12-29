@@ -37,9 +37,6 @@ class SEOPigeon_Taxonomy_Settings {
         // Apply taxonomy title template to document title
         add_filter('pre_get_document_title', [__CLASS__, 'apply_title_template'], 25);
         
-        // Apply taxonomy meta description
-        add_action('wp_head', [__CLASS__, 'apply_meta_description'], 2);
-        
         // Apply robots meta
         add_action('wp_head', [__CLASS__, 'apply_robots_meta'], 1);
         
@@ -101,34 +98,6 @@ class SEOPigeon_Taxonomy_Settings {
         }
         
         return $title;
-    }
-    
-    /**
-     * Apply meta description for taxonomy archives
-     */
-    public static function apply_meta_description() {
-        if (!is_tax() && !is_category() && !is_tag()) {
-            return;
-        }
-        
-        $term = get_queried_object();
-        if (!$term || !is_a($term, 'WP_Term')) {
-            return;
-        }
-        
-        // Check if term has custom meta description
-        $custom_desc = get_term_meta($term->term_id, '_seopigeon_description', true);
-        if (!empty($custom_desc)) {
-            echo '<meta name="description" content="' . esc_attr($custom_desc) . '" />' . "\n";
-            return;
-        }
-        
-        // Apply taxonomy template
-        $settings = self::get_settings($term->taxonomy);
-        if (!empty($settings['metaDescription'])) {
-            $meta_desc = self::replace_variables($settings['metaDescription'], $term);
-            echo '<meta name="description" content="' . esc_attr($meta_desc) . '" />' . "\n";
-        }
     }
     
     /**

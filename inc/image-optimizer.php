@@ -1,7 +1,7 @@
 <?php
 /**
  * Pigeon SEO - Image Optimizer
- * WebP conversion, auto-convert on upload, bulk conversion, delivery via htaccess
+ * WebP conversion, auto-convert on upload, bulk conversion, delivery via server rewrite or <picture>
  */
 if (!defined('ABSPATH')) exit;
 
@@ -521,6 +521,8 @@ add_action('rest_api_init', function() {
                 }
 
                 update_option('seopigeon_image_optimizer', $settings);
+                // A new choice is checked afresh.
+                delete_option('seopigeon_webp_delivery_check');
 
                 // Update htaccess rules
                 seopigeon_update_webp_htaccess($settings['delivery_method'] === 'htaccess');
@@ -684,38 +686,273 @@ HTACCESS;
 }
 
 // ============================================
-// PICTURE TAG DELIVERY (alternative to htaccess)
+// WHICH DELIVERY METHOD ACTUALLY RUNS
 // ============================================
 
-add_filter('the_content', function($content) {
-    if (is_admin() || seopigeon_image_optimizer_setting('delivery_method', 'htaccess') !== 'picture') {
-        return $content;
+/**
+ * nginx reads no .htaccess, so the rewrite rules written above do nothing there.
+ */
+function seopigeon_webp_server_is_nginx() {
+    $software = isset($_SERVER['SERVER_SOFTWARE']) ? sanitize_text_field(wp_unslash($_SERVER['SERVER_SOFTWARE'])) : '';
+
+    return (bool) apply_filters('seopigeon_webp_server_is_nginx', false !== stripos($software, 'nginx'));
+}
+
+/**
+ * The rule that does on nginx what the .htaccess block does on Apache.
+ */
+function seopigeon_webp_nginx_rule() {
+    return <<<'NGINX'
+# In the http { } block:
+map $http_accept $seopigeon_webp {
+    default         "";
+    "~*image/webp"  ".webp";
+}
+
+# In your site's server { } block, above any other rule for images:
+location ~* \.(jpe?g|png)$ {
+    add_header Vary Accept;
+    try_files $uri$seopigeon_webp $uri =404;
+}
+NGINX;
+}
+
+/**
+ * 'htaccess' (the server swaps the file) or 'picture' (the page names the WebP file).
+ *
+ * On nginx the server method only works once someone has added the rule by hand, so until a
+ * check has seen the server answer with WebP, pages get <picture> tags instead.
+ */
+function seopigeon_webp_effective_delivery() {
+    if ('picture' === seopigeon_image_optimizer_setting('delivery_method', 'htaccess')) {
+        return 'picture';
     }
 
-    // Replace <img> tags with <picture> tags when WebP exists
-    return preg_replace_callback('/<img\b([^>]*)\bsrc=["\']([^"\']+\.(jpe?g|png))["\']([^>]*)>/i', function($matches) {
-        $full_tag  = $matches[0];
-        $before    = $matches[1];
-        $src       = $matches[2];
-        $ext       = $matches[3];
-        $after     = $matches[4];
-
-        // Build WebP URL
-        $webp_url = $src . '.webp';
-
-        // Try to check if WebP file exists (for local URLs)
-        $upload_dir = wp_get_upload_dir();
-        if (strpos($src, $upload_dir['baseurl']) === 0) {
-            $relative  = str_replace($upload_dir['baseurl'], '', $src);
-            $webp_path = $upload_dir['basedir'] . $relative . '.webp';
-            if (!file_exists($webp_path)) {
-                return $full_tag; // No WebP version, keep original
-            }
+    if (seopigeon_webp_server_is_nginx()) {
+        $check = get_option('seopigeon_webp_delivery_check', []);
+        if (($check['status'] ?? '') !== 'webp') {
+            return 'picture';
         }
+    }
 
-        return '<picture>'
-            . '<source srcset="' . esc_attr($webp_url) . '" type="image/webp">'
-            . $full_tag
-            . '</picture>';
-    }, $content);
-}, 99);
+    return 'htaccess';
+}
+
+/**
+ * Request one converted image the way a browser would and see what comes back.
+ *
+ * @return string 'webp', 'original', 'unknown' (the site could not reach itself) or 'no_image'.
+ */
+function seopigeon_webp_check_delivery() {
+    $ids = get_posts([
+        'post_type'   => 'attachment',
+        'post_status' => 'inherit',
+        'numberposts' => 5,
+        'fields'      => 'ids',
+        'meta_key'    => '_seopigeon_webp_converted',
+        'meta_value'  => '1',
+    ]);
+
+    $url = '';
+    foreach ($ids as $id) {
+        $file = get_attached_file($id);
+        if ($file && file_exists($file) && file_exists($file . '.webp')) {
+            $url = wp_get_attachment_url($id);
+            break;
+        }
+    }
+
+    $status = 'no_image';
+    if ($url) {
+        // The query string keeps a CDN or page cache from answering with an earlier copy.
+        $response = wp_remote_head(add_query_arg('seopigeon_webp_check', time(), $url), [
+            'timeout'     => 8,
+            'redirection' => 3,
+            'headers'     => ['Accept' => 'image/webp,image/*,*/*;q=0.8'],
+            'sslverify'   => apply_filters('https_local_ssl_verify', false),
+        ]);
+
+        if (is_wp_error($response) || 200 !== (int) wp_remote_retrieve_response_code($response)) {
+            $status = 'unknown';
+        } else {
+            $type   = (string) wp_remote_retrieve_header($response, 'content-type');
+            $status = false !== stripos($type, 'image/webp') ? 'webp' : 'original';
+        }
+    }
+
+    // A site that could not reach itself, or has nothing to ask for, tells us nothing new.
+    if ('webp' === $status || 'original' === $status) {
+        update_option('seopigeon_webp_delivery_check', ['status' => $status, 'time' => time()]);
+    }
+
+    return $status;
+}
+
+add_action('rest_api_init', function() {
+    register_rest_route('seopigeon/v1', '/image-optimizer/delivery-check', [
+        'methods' => 'GET',
+        'callback' => function() {
+            $status = seopigeon_webp_check_delivery();
+            $nginx  = seopigeon_webp_server_is_nginx();
+
+            return rest_ensure_response([
+                'status'     => $status,
+                'nginx'      => $nginx,
+                'effective'  => seopigeon_webp_effective_delivery(),
+                'nginx_rule' => $nginx ? seopigeon_webp_nginx_rule() : '',
+            ]);
+        },
+        'permission_callback' => function() {
+            return current_user_can('manage_options');
+        },
+    ]);
+});
+
+// ============================================
+// PICTURE TAG DELIVERY
+// ============================================
+
+/**
+ * The .webp URL for an image URL, or '' when this site has no such file.
+ * Only files in the uploads folder count: a <source> that 404s does not fall back to the <img>.
+ */
+function seopigeon_webp_url_for($url) {
+    $url = trim($url);
+    if (!preg_match('/^([^?#]+\.(?:jpe?g|png))([?#].*)?$/i', $url, $m)) {
+        return '';
+    }
+
+    $upload_dir = wp_get_upload_dir();
+    $base_host  = (string) wp_parse_url($upload_dir['baseurl'], PHP_URL_HOST);
+    $base_path  = trailingslashit((string) wp_parse_url($upload_dir['baseurl'], PHP_URL_PATH));
+    $host       = (string) wp_parse_url($m[1], PHP_URL_HOST);
+    $path       = (string) wp_parse_url($m[1], PHP_URL_PATH);
+
+    // Relative URLs have no host; http/https and protocol-relative forms of this site all count.
+    if ('' !== $host && 0 !== strcasecmp($host, $base_host)) {
+        return '';
+    }
+    if (0 !== strpos($path, $base_path)) {
+        return '';
+    }
+
+    $relative = rawurldecode(substr($path, strlen($base_path)));
+    if (false !== strpos($relative, '..') || !file_exists(trailingslashit($upload_dir['basedir']) . $relative . '.webp')) {
+        return '';
+    }
+
+    return $m[1] . '.webp' . ($m[2] ?? '');
+}
+
+/**
+ * Read a tag's attributes as name => value (still HTML-encoded, as written).
+ */
+function seopigeon_webp_tag_attributes($tag) {
+    preg_match_all('/\s([^\s"\'=<>\/]+)(?:\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s"\'>]+)))?/', $tag, $found, PREG_SET_ORDER);
+
+    $attributes = [];
+    foreach ($found as $a) {
+        $name = strtolower($a[1]);
+        if (!isset($attributes[$name])) {
+            $attributes[$name] = ($a[2] ?? '') . ($a[3] ?? '') . ($a[4] ?? '');
+        }
+    }
+
+    return $attributes;
+}
+
+/**
+ * Wrap one <img> in <picture>, or give it back untouched.
+ *
+ * @param string $tag              The whole <img> tag.
+ * @param bool   $has_variations   The page has a WooCommerce variation form.
+ */
+function seopigeon_webp_picture_for_img($tag, $has_variations = false) {
+    $attr = seopigeon_webp_tag_attributes($tag);
+
+    // Lazy loaders swap src in later, and a <source> would win over what they swap in.
+    foreach (['data-src', 'data-srcset', 'data-lazy-src', 'data-lazy-srcset'] as $name) {
+        if (isset($attr[$name])) {
+            return $tag;
+        }
+    }
+
+    // WooCommerce rewrites the main product image when a variation is picked; a <source> would pin the old one.
+    if ($has_variations && preg_match('/(?:^|\s)wp-post-image(?:\s|$)/', $attr['class'] ?? '')) {
+        return $tag;
+    }
+
+    $srcset = trim($attr['srcset'] ?? '');
+    if ('' !== $srcset) {
+        $candidates = [];
+        // Split between candidates only: a URL may itself contain commas.
+        foreach (preg_split('/,\s+|,(?=https?:|\/)|(?<=\d[wx]),/', $srcset) as $candidate) {
+            $parts = preg_split('/\s+/', trim($candidate), 2);
+            if ('' === $parts[0]) {
+                continue;
+            }
+            $webp = seopigeon_webp_url_for(html_entity_decode($parts[0], ENT_QUOTES, 'UTF-8'));
+            // All or nothing: a partial set would cap the image at whichever sizes happen to exist.
+            if ('' === $webp) {
+                return $tag;
+            }
+            $candidates[] = $webp . (isset($parts[1]) ? ' ' . $parts[1] : '');
+        }
+        $source_set = implode(', ', $candidates);
+    } else {
+        $source_set = seopigeon_webp_url_for(html_entity_decode($attr['src'] ?? '', ENT_QUOTES, 'UTF-8'));
+        // A space would end the URL inside a srcset.
+        $source_set = str_replace(' ', '%20', $source_set);
+    }
+
+    if ('' === $source_set) {
+        return $tag;
+    }
+
+    $sizes = '';
+    if ('' !== $srcset && '' !== ($attr['sizes'] ?? '')) {
+        $sizes = ' sizes="' . esc_attr(html_entity_decode($attr['sizes'], ENT_QUOTES, 'UTF-8')) . '"';
+    }
+
+    // display:contents keeps the wrapper out of the layout, so the <img> is laid out as before.
+    return '<picture style="display:contents">'
+        . '<source type="image/webp" srcset="' . esc_attr($source_set) . '"' . $sizes . '>'
+        . $tag
+        . '</picture>';
+}
+
+/**
+ * Rewrite a whole page, so theme, featured and product images are covered as well as post content.
+ */
+function seopigeon_webp_picture_html($html) {
+    // Not an HTML page (JSON, XML, a download), or AMP, which has its own image element.
+    if (false === stripos($html, '<img') || false === stripos($html, '</body>') || preg_match('/<html[^>]*\s(?:amp|⚡)[\s=>]/iu', $html)) {
+        return $html;
+    }
+
+    $has_variations = false !== strpos($html, 'variations_form');
+
+    // Comments and the contents of these elements are matched first so they are passed over whole.
+    // The repeats are possessive: a lazy .*? runs out of backtracking on a large inline script.
+    $pattern = '/<!--(?:[^-]++|-(?!->))*+-->'
+        . '|<(picture|script|style|noscript|template|textarea)\b[^>]*+>(?:[^<]++|<(?!\/\1\s*>))*+<\/\1\s*>'
+        . '|<img\b(?:"[^"]*"|\'[^\']*\'|[^>"\'])*+>/is';
+
+    $result = preg_replace_callback($pattern, function($m) use ($has_variations) {
+        if (0 !== strncasecmp($m[0], '<img', 4)) {
+            return $m[0];
+        }
+        return seopigeon_webp_picture_for_img($m[0], $has_variations);
+    }, $html);
+
+    // null means PCRE gave up: send the page as it was rather than nothing.
+    return null === $result ? $html : $result;
+}
+
+add_action('template_redirect', function() {
+    if (is_feed() || is_embed() || is_customize_preview() || 'picture' !== seopigeon_webp_effective_delivery()) {
+        return;
+    }
+
+    ob_start('seopigeon_webp_picture_html');
+}, 1);

@@ -53,6 +53,8 @@ $seopigeon_desc_status = $seopigeon_desc_len >= 120 && $seopigeon_desc_len <= 16
     <td colspan="2" style="padding: 0; background: #f0f0f1;">
         <div class="seopigeon-taxonomy-meta-box" id="seopigeon-taxonomy-meta-box" data-term-id="<?php echo esc_attr($seopigeon_term_id); ?>">
 
+            <?php wp_nonce_field('seopigeon_save_taxonomy_meta', 'seopigeon_taxonomy_nonce', false); ?>
+
     <!-- Header with SEO Score -->
     <div class="seopigeon-taxonomy-header">
         <div class="seopigeon-taxonomy-header-left">

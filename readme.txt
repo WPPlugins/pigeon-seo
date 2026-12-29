@@ -4,7 +4,7 @@ Tags: seo, schema, sitemap, indexnow, meta
 Requires at least: 5.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.5.24
+Stable tag: 1.5.26
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -158,6 +158,16 @@ Yes: this plugin converts up to 5 images a day. One image counts as one, thumbna
 9. robots.txt editor with a rule analysis, quick templates and a bot rule picker
 
 == Changelog ==
+
+= 1.5.26 =
+* Fix: SEO title, description and noindex on categories, tags and other term pages are saved. The form said it saved but stored nothing.
+* Fix: term pages print one meta description tag instead of two, and none that is empty.
+* Fix: WebP images are delivered on nginx servers. The image optimizer settings show the nginx rule and warn when WebP is not returned.
+
+= 1.5.25 =
+* Site Representation: the example text in the name fields is generic ("Acme Manufacturing") instead of a real company name.
+* The plugin description no longer mentions a 404 monitor, which was removed in 1.5.17.
+* Readme: clearer title, tags and short description, new FAQ entries and four more screenshots.
 
 = 1.5.24 =
 * The Free vs Premium comparison in the description is a bordered table now, with a bar for each area and Yes / No in centred columns.
